@@ -5,4 +5,9 @@ services:
       - "8000:8000"
     volumes:
       - ./data:/app/data
+    environment:
+      # Optional Basic Auth gate — set both in a .env file next to this one
+      # (gitignored). Left unset, the app stays unauthenticated.
+      SKILLGROWTH_BASIC_AUTH_USER: ${SKILLGROWTH_BASIC_AUTH_USER:-}
+      SKILLGROWTH_BASIC_AUTH_PASS: ${SKILLGROWTH_BASIC_AUTH_PASS:-}
     restart: unless-stopped

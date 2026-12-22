@@ -9,6 +9,13 @@ commit as the change, moved into a dated section when a release is cut).
 
 ## [Unreleased]
 
+### Changed
+
+- `docker-compose.yml` now passes `SKILLGROWTH_BASIC_AUTH_USER`/`_PASS`
+  through to the container, so the optional Basic Auth gate can be turned
+  on by setting them in a `.env` file. Unset, the app stays
+  unauthenticated as before.
+
 ## [0.7.2] - 2026-11-12
 
 ### Changed

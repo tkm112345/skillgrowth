@@ -24,9 +24,14 @@ commit as the change, moved into a dated section when a release is cut).
   through to the container, so the optional Basic Auth gate can be turned
   on by setting them in a `.env` file. Unset, the app stays
   unauthenticated as before.
-- Routine Dependabot dependency bumps (ruff, sqlmodel, pymupdf,
-  python-multipart, eslint, marked, vue-i18n, docker/login-action,
-  codeql-action, node build image digest).
+- Routine Dependabot dependency bumps (ruff, sqlmodel, pymupdf, openai,
+  python-multipart, eslint, marked, vue-i18n, jsdom, docker/login-action,
+  actions/setup-node, codeql-action, node build image digest).
+- New app icon (favicon, sidebar brand mark, PWA/home-screen icons),
+  replacing the Vite template's default lightning bolt: a 3D-rendered
+  blue sphere with points of light spiralling upward around it.
+  `favicon.svg` is now `favicon.png`, and iOS gets a dedicated opaque
+  `apple-touch-icon.png`.
 
 ### Security
 - Ran `npm audit fix` on the frontend lockfile to clear every high/critical

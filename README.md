@@ -251,6 +251,14 @@ docker run -d -p 8000:8000 -v $(pwd)/data:/app/data \
   ghcr.io/tkm112345/skillgrowth:latest
 ```
 
+With `docker compose`, put the same two variables in a `.env` file next to
+`docker-compose.yml` (it's gitignored) and run `docker compose up -d`:
+
+```bash
+SKILLGROWTH_BASIC_AUTH_USER=youruser
+SKILLGROWTH_BASIC_AUTH_PASS=yourpassword
+```
+
 This is a coarse, single-password gate, not a real auth system — fine for
 "keep casual visitors and bots out of an internet-facing instance," not a
 substitute for a reverse proxy's own auth (or a VPN/local network) if you

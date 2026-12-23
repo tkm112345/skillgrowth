@@ -9,6 +9,23 @@ commit as the change, moved into a dated section when a release is cut).
 
 ## [Unreleased]
 
+### Changed
+
+- `docker-compose.yml` now passes `SKILLGROWTH_BASIC_AUTH_USER`/`_PASS`
+  through to the container, so the optional Basic Auth gate can be turned
+  on by setting them in a `.env` file. Unset, the app stays
+  unauthenticated as before.
+- Routine Dependabot dependency bumps (ruff, sqlmodel, pymupdf,
+  python-multipart, eslint, marked, vue-i18n, docker/login-action,
+  codeql-action, node build image digest).
+
+### Security
+- Ran `npm audit fix` on the frontend lockfile to clear every high/critical
+  advisory at once (vite 8.4.5, vue-i18n/@intlify 11.5.3, dompurify 3.5.2,
+  cross-spawn 7.1.2, parse5 8.1.1, terser 5.51.4). Individual Dependabot
+  PRs for these couldn't pass CI on their own, since each fixed one
+  advisory while the others kept `npm audit --audit-level=high` failing.
+
 ## [0.7.2] - 2026-11-12
 
 ### Changed

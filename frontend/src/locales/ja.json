@@ -240,6 +240,9 @@
       "応用・改善ができ、人に教えられる",
       "その分野の第一人者として頼られる"
     ],
+    "columnExperience": "経験年数",
+    "experienceYears": "{n}年",
+    "experienceUnderOneYear": "1年未満",
     "columnEvidence": "アクティビティ数",
     "columnFirstSeen": "初出",
     "columnLastSeen": "最終確認",

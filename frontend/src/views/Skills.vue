@@ -60,6 +60,14 @@ function formatDate(iso) {
   return new Date(iso).toLocaleDateString(locale.value)
 }
 
+// experience_years is derived server-side from linked, dated projects/
+// employments; null when the skill has none, so the cell stays blank.
+function formatExperience(years) {
+  if (years == null) return ''
+  const whole = Math.floor(years)
+  return whole < 1 ? t('skills.experienceUnderOneYear') : t('skills.experienceYears', whole)
+}
+
 const STALE_DAYS = 180
 
 function isStale(row) {
@@ -170,6 +178,9 @@ async function submitCsvImport() {
       <template #default="{ row }">
         <el-rate :model-value="row.proficiency || 0" disabled :texts="proficiencyTexts" show-text />
       </template>
+    </el-table-column>
+    <el-table-column :label="t('skills.columnExperience')" width="100">
+      <template #default="{ row }">{{ formatExperience(row.experience_years) }}</template>
     </el-table-column>
     <el-table-column :label="t('skills.columnEvidence')" width="90">
       <template #default="{ row }">{{ row.evidence_count }}</template>

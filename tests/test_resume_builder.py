@@ -1,3 +1,5 @@
+from datetime import date
+
 from sqlmodel import select
 
 from app.models import (
@@ -6,12 +8,15 @@ from app.models import (
     CareerVision,
     Education,
     Employment,
+    EvidenceEntry,
     ExternalLink,
     LearningActivity,
     PersonalValues,
     PortfolioItem,
     PortfolioLink,
+    Project,
     Skill,
+    SkillLink,
 )
 from app.resume_builder import build_resume_markdown
 
@@ -178,3 +183,28 @@ def test_personal_values_omitted_when_toggled_off(session):
     session.add(PersonalValues(id=1, content="世界をちょっとだけ良くしたい", include_in_resume=False))
     session.commit()
     assert "## Personal Values" not in build_resume_markdown(session)
+
+
+def test_resume_skills_show_experience_years_from_linked_periods(session):
+    entry = EvidenceEntry(source_type="project", raw_input="x")
+    python, go, sql = (
+        Skill(name="Python", category="技術"),
+        Skill(name="Go", category="技術"),
+        Skill(name="SQL", category="技術"),
+    )
+    session.add_all([entry, python, go, sql])
+    session.commit()
+    session.add(Project(title="API", start_date=date(2018, 4, 1), end_date=date(2024, 6, 1), evidence_id=entry.id))
+    short = EvidenceEntry(source_type="project", raw_input="y")
+    session.add(short)
+    session.commit()
+    session.add(Project(title="PoC", start_date=date(2024, 1, 1), end_date=date(2024, 3, 1), evidence_id=short.id))
+    session.add(SkillLink(evidence_id=entry.id, skill_id=python.id, mention_text="Python"))
+    session.add(SkillLink(evidence_id=short.id, skill_id=go.id, mention_text="Go"))
+    session.commit()
+
+    content = build_resume_markdown(session)
+
+    # SQL has no dated project link, so it's listed without a number rather
+    # than with a misleading one.
+    assert "- **技術**: Go (<1 yr), Python (6 yrs), SQL" in content

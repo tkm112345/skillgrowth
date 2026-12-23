@@ -191,6 +191,13 @@ a blog post, anything worth not losing track of.
   teach / go-to expert). Unlike everything else on this page, this one
   is a self-assessment rather than derived from activity — left unset
   (no stars shown) until you rate it yourself.
+- **Experience** — years of experience per skill, derived from the dated
+  projects and employments it's linked to (overlapping periods counted
+  once; an ongoing one counts until today). Not self-reported, and not
+  the first-seen date (that's when the skill was recorded in the app).
+  Blank for a skill with no dated project/employment link. The same
+  figure appears next to the skill in a generated resume's "Skills"
+  section, e.g. `Python (6 yrs)`.
 - Sample-data skills (see Settings' "Try it with sample data" below) are
   marked with a small "Sample" tag next to the skill name, so it's clear
   which rows came from the bundled sample data versus your own, even

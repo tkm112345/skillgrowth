@@ -9,6 +9,15 @@ commit as the change, moved into a dated section when a release is cut).
 
 ## [Unreleased]
 
+### Added
+
+- Years of experience per skill, shown in a new "Experience" column on
+  the Skills page and next to each skill in a generated resume's "Skills"
+  section (e.g. `Python (6 yrs)`). Derived from the dated projects and
+  employments the skill is linked to, with overlapping periods counted
+  once — not self-reported and not the skill's first-seen date. Skills
+  with no dated project/employment link show no figure.
+
 ### Changed
 
 - `docker-compose.yml` now passes `SKILLGROWTH_BASIC_AUTH_USER`/`_PASS`

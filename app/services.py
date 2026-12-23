@@ -1,10 +1,10 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from fastapi import HTTPException
 from sqlmodel import Session, func, select
 
 from app import llm
-from app.models import ActivityType, EvidenceEntry, Settings, Skill, SkillLink
+from app.models import ActivityType, Employment, EvidenceEntry, Project, Settings, Skill, SkillLink
 
 # Sent into the LLM prompt on every extraction/consult call, so it needs a
 # cap: an unbounded list grows the prompt (latency, cost) linearly with the
@@ -88,6 +88,41 @@ def apply_matches(session: Session, evidence_id: str, matches: list[dict]) -> li
 
     session.commit()
     return linked_skills
+
+
+def skill_experience_years(session: Session) -> dict[str, float]:
+    """Years of experience per skill id, derived from the dated
+    Project/Employment records each skill is linked to via SkillLink.
+    Overlapping periods (e.g. a project inside its employment) are merged so
+    they're counted once; an open end_date means "until today". Skills with
+    no dated project/employment link are absent from the result.
+    Deliberately not Skill.first_observed_at: that's when the skill was
+    first *recorded in this app*, not when the user started using it."""
+    today = date.today()
+    periods: dict[str, list[tuple[date, date]]] = {}
+    for model in (Project, Employment):
+        rows = session.exec(
+            select(SkillLink.skill_id, model.start_date, model.end_date)
+            .join(model, model.evidence_id == SkillLink.evidence_id)
+            .where(model.start_date.is_not(None))
+        ).all()
+        for skill_id, start, end in rows:
+            periods.setdefault(skill_id, []).append((start, max(end or today, start)))
+
+    years: dict[str, float] = {}
+    for skill_id, spans in periods.items():
+        total_days = 0
+        current_start, current_end = None, None
+        for start, end in sorted(spans):
+            if current_end is not None and start <= current_end:
+                current_end = max(current_end, end)
+                continue
+            if current_end is not None:
+                total_days += (current_end - current_start).days
+            current_start, current_end = start, end
+        total_days += (current_end - current_start).days
+        years[skill_id] = total_days / 365.25
+    return years
 
 
 def record_evidence_and_extract(

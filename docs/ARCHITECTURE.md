@@ -337,6 +337,17 @@ already leaves `category` alone on that path.
 `PersonalValues.content` is the second such exception — see "Resume
 export (no LLM)" below for why it needed one.
 
+Years of experience per skill (Skills page, and the resume's "Skills"
+section via `gather_resume_context`) is computed, not stored:
+`services.skill_experience_years` follows `SkillLink` → `Project`/
+`Employment` by `evidence_id`, merges overlapping `start_date`–`end_date`
+spans (open `end_date` = today), and sums them. It deliberately doesn't
+use `first_observed_at`/`last_observed_at` — those are set to "now" when
+a skill is created or re-matched, so they measure time since the skill
+was recorded in this app (at most as old as the install), not real-world
+experience. A skill with no dated project/employment link gets no figure
+rather than a misleading one.
+
 ## Skill Network graph
 
 The ER diagram above already documents which entities relate to which —

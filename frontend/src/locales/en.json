@@ -240,6 +240,9 @@
       "Can apply it and teach others",
       "Go-to expert in this area"
     ],
+    "columnExperience": "Experience",
+    "experienceYears": "{n} yr | {n} yrs",
+    "experienceUnderOneYear": "<1 yr",
     "columnEvidence": "Activity",
     "columnFirstSeen": "First seen",
     "columnLastSeen": "Last seen",

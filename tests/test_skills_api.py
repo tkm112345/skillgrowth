@@ -1,6 +1,6 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from app.models import EvidenceEntry, Skill, SkillLink
+from app.models import EvidenceEntry, Project, Skill, SkillLink
 
 
 def test_add_skill_creates_and_lists(client):
@@ -193,3 +193,18 @@ def test_skill_action_counts_groups_by_year_month(client, session):
         {"year": 2024, "month": 1, "count": 2},
         {"year": 2024, "month": 3, "count": 1},
     ]
+
+
+def test_list_skills_includes_experience_years(client, session):
+    linked, unlinked = Skill(name="Python"), Skill(name="Go")
+    entry = EvidenceEntry(source_type="project", raw_input="x")
+    session.add_all([linked, unlinked, entry])
+    session.commit()
+    session.add(Project(title="API", start_date=date(2020, 1, 1), end_date=date(2022, 1, 1), evidence_id=entry.id))
+    session.add(SkillLink(evidence_id=entry.id, skill_id=linked.id, mention_text="Python"))
+    session.commit()
+
+    by_name = {s["name"]: s for s in client.get("/api/skills").json()}
+
+    assert round(by_name["Python"]["experience_years"], 1) == 2.0
+    assert by_name["Go"]["experience_years"] is None

@@ -9,7 +9,7 @@ from sqlmodel import Session, func, select
 from app.db import get_session
 from app.models import Skill, SkillLink
 from app.routers.backup import sample_record_ids
-from app.services import upsert_skill
+from app.services import skill_experience_years, upsert_skill
 
 router = APIRouter(prefix="/api/skills", tags=["skills"])
 
@@ -44,6 +44,7 @@ def list_skills(session: Session = Depends(get_session)):
     skills = session.exec(select(Skill).order_by(Skill.last_observed_at.desc())).all()
     counts = dict(session.exec(select(SkillLink.skill_id, func.count(SkillLink.id)).group_by(SkillLink.skill_id)).all())
     sample_ids = sample_record_ids(session, "skill")
+    experience = skill_experience_years(session)
     return [
         {
             "id": s.id,
@@ -54,6 +55,7 @@ def list_skills(session: Session = Depends(get_session)):
             "evidence_count": counts.get(s.id, 0),
             "include_in_resume": s.include_in_resume,
             "proficiency": s.proficiency,
+            "experience_years": experience.get(s.id),
             "is_sample": s.id in sample_ids,
         }
         for s in skills

@@ -1,7 +1,7 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from app import services
-from app.models import EvidenceEntry, Skill
+from app.models import Employment, EvidenceEntry, Project, Skill, SkillLink
 
 
 def test_apply_matches_creates_new_skill(session):
@@ -88,3 +88,54 @@ def test_apply_matches_skips_empty_mention(session):
 def test_text_block_drops_empty_fields():
     result = services.text_block(会社="Acme", 部署="", 役割="Engineer")
     assert result == "会社: Acme\n役割: Engineer"
+
+
+def _link_period(session, skill, model, start, end, **fields):
+    entry = EvidenceEntry(source_type=model.__name__.lower(), raw_input="x")
+    session.add(entry)
+    session.commit()
+    session.add(model(start_date=start, end_date=end, evidence_id=entry.id, **fields))
+    session.add(SkillLink(evidence_id=entry.id, skill_id=skill.id, mention_text=skill.name))
+    session.commit()
+
+
+def test_skill_experience_years_merges_overlapping_periods(session):
+    skill = Skill(name="Python")
+    session.add(skill)
+    session.commit()
+    # A project inside its employment must not be double-counted; a
+    # separate later project adds its own span.
+    _link_period(session, skill, Employment, date(2018, 1, 1), date(2022, 1, 1), company="A")
+    _link_period(session, skill, Project, date(2019, 1, 1), date(2020, 1, 1), title="inner")
+    _link_period(session, skill, Project, date(2023, 1, 1), date(2024, 1, 1), title="later")
+
+    years = services.skill_experience_years(session)
+
+    assert round(years[skill.id], 1) == 5.0
+
+
+def test_skill_experience_years_open_end_counts_until_today(session):
+    skill = Skill(name="Go")
+    session.add(skill)
+    session.commit()
+    start = date.today().replace(year=date.today().year - 3)
+    _link_period(session, skill, Project, start, None, title="current")
+
+    assert int(services.skill_experience_years(session)[skill.id]) in (2, 3)
+
+
+def test_skill_experience_years_ignores_first_observed_and_undated_links(session):
+    """first_observed_at is when the skill was recorded in the app, not when
+    the user started using it — a skill with only undated or non-period
+    evidence has no derived experience at all."""
+    skill = Skill(name="Rust", first_observed_at=datetime(2010, 1, 1, tzinfo=timezone.utc))
+    session.add(skill)
+    session.commit()
+    _link_period(session, skill, Project, None, None, title="undated")
+    entry = EvidenceEntry(source_type="checkin", raw_input="used Rust")
+    session.add(entry)
+    session.commit()
+    session.add(SkillLink(evidence_id=entry.id, skill_id=skill.id, mention_text="Rust"))
+    session.commit()
+
+    assert skill.id not in services.skill_experience_years(session)

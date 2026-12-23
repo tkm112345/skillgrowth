@@ -15,6 +15,7 @@ from app.models import (
     SelfPR,
     Skill,
 )
+from app.services import skill_experience_years
 
 SECTION_HEADERS = {
     "self_pr": "## Self PR",
@@ -36,6 +37,13 @@ def _period(start, end, present_label: str = "Present") -> str:
     s = start.isoformat() if start else "?"
     e = end.isoformat() if end else present_label
     return f"{s} – {e}"
+
+
+def _experience_label(years: float) -> str:
+    whole = int(years)
+    if whole < 1:
+        return "<1 yr"
+    return f"{whole} yr" if whole == 1 else f"{whole} yrs"
 
 
 def gather_resume_context(session: Session) -> dict:
@@ -90,9 +98,11 @@ def gather_resume_context(session: Session) -> dict:
     skills = session.exec(
         select(Skill).where(Skill.include_in_resume == True).order_by(Skill.name)  # noqa: E712
     ).all()
+    experience = skill_experience_years(session)
     skills_by_category: dict[str, list[str]] = {}
     for s in skills:
-        skills_by_category.setdefault(s.category, []).append(s.name)
+        label = f"{s.name} ({_experience_label(experience[s.id])})" if s.id in experience else s.name
+        skills_by_category.setdefault(s.category, []).append(label)
 
     certification_rows = session.exec(
         select(LearningActivity)

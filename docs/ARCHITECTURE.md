@@ -1368,7 +1368,7 @@ so client-side routing (`vue-router`'s history mode) works on a hard
 refresh.
 
 That same catch-all route also has to serve the handful of files Vite
-copies from `frontend/public/` into `frontend/dist/` verbatim (`favicon.svg`,
+copies from `frontend/public/` into `frontend/dist/` verbatim (`favicon.png`,
 `icons.svg`) — those aren't under `/assets` (the only path explicitly
 mounted via `StaticFiles`), so `spa_fallback` checks whether the requested
 path resolves to a real file under `frontend/dist` first and serves it

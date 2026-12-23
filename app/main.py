@@ -109,7 +109,7 @@ if FRONTEND_DIST.exists():
 
     @app.get("/{full_path:path}")
     def spa_fallback(full_path: str):
-        # Serves files copied into dist from frontend/public (favicon.svg,
+        # Serves files copied into dist from frontend/public (favicon.png,
         # icons.svg, ...) directly; anything else falls back to index.html
         # so client-side routing can take over.
         candidate = os.path.normpath(os.path.join(DIST_ROOT, full_path))

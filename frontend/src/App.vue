@@ -105,7 +105,7 @@ onMounted(async () => {
   <el-container class="shell" :class="{ 'no-select': resizing }">
     <el-aside :width="collapsed ? '60px' : `${sidebarWidth}px`" class="sidebar" :class="{ 'sidebar-resizing': resizing }">
       <div class="brand">
-        <img src="/favicon.svg" alt="" class="brand-mark" />
+        <img src="/favicon.png" alt="" class="brand-mark" />
         <span class="brand-text" v-show="!collapsed">{{ t('app.brand') }}</span>
       </div>
       <el-menu :default-active="route.path" :collapse="collapsed" router class="nav">

@@ -43,3 +43,19 @@ def test_delete_bookmark(client):
     assert resp.status_code == 200
 
     assert client.get("/api/bookmarks").json() == []
+
+
+def test_resending_same_client_id_creates_one_bookmark(client):
+    payload = {
+        "url": "https://zenn.dev/offline",
+        "title": "Saved offline",
+        "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "captured_at": "2026-12-20T09:30:00Z",
+    }
+
+    first = client.post("/api/bookmarks", json=payload).json()
+    second = client.post("/api/bookmarks", json=payload).json()
+
+    assert first["id"] == second["id"] == payload["id"]
+    assert first["created_at"].startswith("2026-12-20T09:30:00")
+    assert len(client.get("/api/bookmarks").json()) == 1

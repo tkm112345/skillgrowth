@@ -573,6 +573,17 @@ enough to be hard to scan.
   Only static assets (JS/CSS/HTML/icons) are precached — API requests
   stay network-only, since some features (LLM calls) are inherently
   online-only and there's nothing meaningful to serve offline for them.
+- **Offline queue** — a check-in, a new activity, or a new bookmark
+  submitted while the server can't be reached (e.g. on your phone with no
+  signal) is saved on the device instead of failing, and sent
+  automatically once the server is reachable again: on app start, when
+  you come back online, when you return to the app, and every minute
+  while anything is waiting. A "N waiting to send" button in the top bar
+  shows how many are pending and retries immediately when tapped. Each
+  entry keeps the time you wrote it, not the time it finally synced, and
+  a resend never creates a duplicate. Edits, deletes and certificate
+  images still need a connection. To reach your home server from outside
+  at all, see "Using it from your phone" in the README.
 - **Global search** — a search box in the top bar, on every page, matching
   keywords against Skills (name/category), Activity (title/notes), and
   Portfolio (title/description) via SQLite FTS5. Results are grouped by

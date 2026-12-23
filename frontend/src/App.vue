@@ -24,14 +24,29 @@ import {
   TrendCharts,
   Upload,
 } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import GlobalSearch from './components/GlobalSearch.vue'
+import { flush, pendingCount, startAutoFlush } from './offlineQueue'
 
 const route = useRoute()
 const { t } = useI18n()
+
+function reportFlush({ sent, failed }) {
+  if (sent) ElMessage.success(t('offline.sent', { count: sent }))
+  if (failed) ElMessage.error(t('offline.failed', { count: failed }))
+}
+
+async function retryQueue() {
+  const result = await flush()
+  if (result.sent || result.failed) reportFlush(result)
+  else ElMessage.warning(t('offline.stillOffline'))
+}
+
+onMounted(() => startAutoFlush(reportFlush))
 
 const contributeVisible = ref(false)
 
@@ -225,7 +240,12 @@ onMounted(async () => {
           :icon="collapsed ? Expand : Fold"
           :aria-label="t('app.toggleSidebar')"
         />
-        <GlobalSearch />
+        <div class="topbar-end">
+          <el-button v-if="pendingCount" size="small" type="warning" plain :icon="Upload" @click="retryQueue">
+            {{ t('offline.pending', { count: pendingCount }) }}
+          </el-button>
+          <GlobalSearch />
+        </div>
       </el-header>
       <el-main class="content">
         <router-view />
@@ -416,6 +436,12 @@ onMounted(async () => {
   border-bottom: 1px solid var(--el-border-color);
   height: 52px;
   flex-shrink: 0;
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .content {

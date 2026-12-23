@@ -560,5 +560,12 @@
     "body": "skillgrowth is open source (MIT). Found a bug, have an idea, or want to improve something yourself? Issues and pull requests are both very welcome.",
     "githubLink": "Open the repo on GitHub",
     "issueLink": "Open an issue"
+  },
+  "offline": {
+    "queued": "You're offline, so this was saved to send later. It will be sent automatically once you're back online.",
+    "pending": "{count} waiting to send",
+    "sent": "Sent {count} saved entries",
+    "failed": "{count} saved entries were rejected by the server",
+    "stillOffline": "Still can't reach the server. Saved entries will be sent automatically once it's reachable."
   }
 }

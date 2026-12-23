@@ -3,7 +3,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { api } from '../api'
+import { api, NetworkError } from '../api'
+import { enqueue, newId } from '../offlineQueue'
 
 const { t } = useI18n()
 const bookmarks = ref([])
@@ -41,17 +42,26 @@ function openEditDialog(row) {
 async function submit() {
   if (!form.url.trim() || !form.title.trim()) return
   const payload = { url: form.url, title: form.title, memo: form.memo }
+  const newPayload = { ...payload, id: newId(), captured_at: new Date().toISOString() }
   try {
     if (editingId.value) {
       await api.updateBookmark(editingId.value, payload)
       ElMessage.success(t('bookmarks.updated'))
     } else {
-      await api.addBookmark(payload)
+      await api.addBookmark(newPayload)
       ElMessage.success(t('bookmarks.added'))
     }
     dialog.value = false
     await reload()
   } catch (e) {
+    // Only new bookmarks wait in the offline queue; an edit needs the
+    // server's current copy, so it still fails here as before.
+    if (e instanceof NetworkError && !editingId.value) {
+      enqueue('bookmark', newPayload)
+      dialog.value = false
+      ElMessage.warning(t('offline.queued'))
+      return
+    }
     ElMessage.error(t('common.saveError'))
   }
 }

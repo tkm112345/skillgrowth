@@ -11,6 +11,15 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Added
 
+- Offline queue for the PWA: a check-in, new activity, or new bookmark
+  submitted while the server is unreachable is saved on the device and
+  sent automatically once it's reachable again, with a "N waiting to
+  send" button in the top bar. Each entry keeps the time it was written.
+  `POST /api/evidence/text`, `POST /api/learning` and `POST /api/bookmarks`
+  accept two new optional fields for this: a client-generated `id`, which
+  makes a resend idempotent, and `captured_at`. The README gains a short
+  "Using it from your phone" section (Tailscale + HTTPS).
+
 - Years of experience per skill, shown in a new "Experience" column on
   the Skills page and next to each skill in a generated resume's "Skills"
   section (e.g. `Python (6 yrs)`). Derived from the dated projects and

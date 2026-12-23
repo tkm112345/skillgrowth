@@ -64,3 +64,23 @@ def test_update_learning_activity_missing_id_returns_404(client):
         json={"activity_type": "certification", "title": "AWS SAA"},
     )
     assert resp.status_code == 404
+
+
+def test_resending_same_client_id_creates_one_activity_and_one_feed_entry(client):
+    payload = {
+        "activity_type": "読書",
+        "title": "Offline book",
+        "id": "0b6c3f4e-5a6b-4c7d-9e8f-1a2b3c4d5e6f",
+        "captured_at": "2026-12-20T09:30:00Z",
+    }
+
+    first = client.post("/api/learning", json=payload)
+    second = client.post("/api/learning", json=payload)
+
+    assert first.status_code == second.status_code == 200
+    assert first.json()["activity"]["id"] == second.json()["activity"]["id"] == payload["id"]
+    assert first.json()["activity"]["evidence_id"] == payload["id"]
+    assert [a["title"] for a in client.get("/api/learning").json()] == ["Offline book"]
+    evidence = client.get("/api/evidence").json()
+    assert len(evidence) == 1
+    assert evidence[0]["created_at"].startswith("2026-12-20T09:30:00")

@@ -560,5 +560,12 @@
     "body": "skillgrowthはオープンソース（MITライセンス）です。不具合を見つけた、アイデアがある、自分で改善してみたい——issueもPull Requestも大歓迎です。",
     "githubLink": "GitHubでリポジトリを開く",
     "issueLink": "issueを立てる"
+  },
+  "offline": {
+    "queued": "オフラインのため送信待ちに保存しました。つながったら自動で送信します。",
+    "pending": "送信待ち {count}件",
+    "sent": "送信待ちの{count}件を送信しました",
+    "failed": "送信待ちの{count}件はサーバーに受け付けられませんでした",
+    "stillOffline": "まだサーバーにつながりません。つながったら自動で送信します。"
   }
 }

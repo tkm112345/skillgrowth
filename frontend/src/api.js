@@ -1,10 +1,22 @@
+// Thrown when the server couldn't be reached at all (fetch itself rejects),
+// as opposed to an error response — the offline queue (offlineQueue.js)
+// only holds on to a submission in this case.
+export class NetworkError extends Error {}
+
 async function request(path, options = {}) {
-  const res = await fetch(`/api${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
+  let res
+  try {
+    res = await fetch(`/api${path}`, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+    })
+  } catch (e) {
+    throw new NetworkError(e.message)
+  }
   if (!res.ok) {
-    throw new Error(await errorMessage(res))
+    const err = new Error(await errorMessage(res))
+    err.status = res.status
+    throw err
   }
   return res.status === 204 ? null : res.json()
 }
@@ -62,10 +74,10 @@ export const api = {
     return request(`/evidence?${params.toString()}`)
   },
   getEvidenceMonths: () => request('/evidence/months'),
-  addTextEvidence: (sourceType, text) =>
+  addTextEvidence: (sourceType, text, extra = {}) =>
     request('/evidence/text', {
       method: 'POST',
-      body: JSON.stringify({ source_type: sourceType, text }),
+      body: JSON.stringify({ source_type: sourceType, text, ...extra }),
     }),
   addImageEvidence: (file) => {
     const form = new FormData()

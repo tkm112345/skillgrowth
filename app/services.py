@@ -125,10 +125,38 @@ def skill_experience_years(session: Session) -> dict[str, float]:
     return years
 
 
+def clamp_to_now(moment: datetime | None) -> datetime | None:
+    """A client-supplied capture time (the PWA's offline queue sends when an
+    entry was written, not when it finally synced) is trusted only up to the
+    server's own clock — a phone with a wrong clock shouldn't be able to file
+    an entry into the future."""
+    if moment is None:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return min(moment, datetime.now(timezone.utc))
+
+
 def record_evidence_and_extract(
-    session: Session, source_type: str, text: str, settings: Settings
+    session: Session,
+    source_type: str,
+    text: str,
+    settings: Settings,
+    entry_id: str | None = None,
+    created_at: datetime | None = None,
 ) -> tuple[EvidenceEntry, list[Skill]]:
+    # entry_id is the offline queue's client-generated id: a resend of an
+    # entry that already landed (the response was lost on the way back)
+    # returns that entry instead of filing a duplicate or re-running the LLM.
+    if entry_id is not None:
+        existing = session.get(EvidenceEntry, entry_id)
+        if existing is not None:
+            return existing, []
     entry = EvidenceEntry(source_type=source_type, raw_input=text)
+    if entry_id is not None:
+        entry.id = entry_id
+    if created_at is not None:
+        entry.created_at = clamp_to_now(created_at)
     session.add(entry)
     session.commit()
     session.refresh(entry)

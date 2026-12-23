@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 
 import pymupdf
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -38,6 +39,11 @@ def _rasterize_first_pdf_page(data: bytes) -> bytes:
 class TextEvidenceIn(BaseModel):
     source_type: str
     text: str
+    # Both optional, sent by the PWA's offline queue: a client-generated id
+    # makes a resend idempotent, and captured_at keeps the time it was
+    # written rather than the time it finally synced.
+    id: Optional[uuid.UUID] = None
+    captured_at: Optional[datetime] = None
 
 
 class EvidenceResult(BaseModel):
@@ -91,7 +97,14 @@ def list_evidence_months(session: Session = Depends(get_session)) -> list[Eviden
 @router.post("/text")
 def add_text_evidence(payload: TextEvidenceIn, session: Session = Depends(get_session)) -> EvidenceResult:
     settings = session.get(Settings, 1)
-    entry, linked = services.record_evidence_and_extract(session, payload.source_type, payload.text, settings)
+    entry, linked = services.record_evidence_and_extract(
+        session,
+        payload.source_type,
+        payload.text,
+        settings,
+        entry_id=str(payload.id) if payload.id else None,
+        created_at=payload.captured_at,
+    )
     return EvidenceResult(evidence=entry, linked_skills=linked)
 
 

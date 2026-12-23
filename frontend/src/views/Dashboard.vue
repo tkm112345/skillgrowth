@@ -3,7 +3,8 @@ import { ElMessage } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { api } from '../api'
+import { api, NetworkError } from '../api'
+import { enqueue, newId } from '../offlineQueue'
 import { isDark } from '../theme'
 
 const HISTORY_PAGE_SIZE = 5
@@ -115,12 +116,19 @@ async function toggleGoalResumeInclusion(goal) {
 async function submitCheckin() {
   if (!checkinText.value.trim()) return
   submittingCheckin.value = true
+  const extra = { id: newId(), captured_at: new Date().toISOString() }
   try {
-    const result = await api.addTextEvidence('checkin', checkinText.value)
+    const result = await api.addTextEvidence('checkin', checkinText.value, extra)
     ElMessage.success(t('dashboard.checkinSuccess', { count: result.linked_skills.length }))
     checkinText.value = ''
     await reloadSkillData()
   } catch (e) {
+    if (e instanceof NetworkError) {
+      enqueue('evidence', { source_type: 'checkin', text: checkinText.value, ...extra })
+      checkinText.value = ''
+      ElMessage.warning(t('offline.queued'))
+      return
+    }
     ElMessage.error(t('common.saveError'))
   } finally {
     submittingCheckin.value = false

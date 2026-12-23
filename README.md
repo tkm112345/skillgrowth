@@ -154,6 +154,10 @@ Full feature list: [docs/FEATURES.md](docs/FEATURES.md) ([日本語](docs/FEATUR
   those saves are instant with no LLM call), a full data backup download,
   restoring from a backup file, and an About panel with the app version
   and license.
+- **Works from your phone, even offline** — installable to the home
+  screen, and a check-in, activity, or bookmark added with no connection
+  waits on the device and is sent automatically once the server is
+  reachable again (with the time you wrote it, never duplicated).
 - A **Contribute** button lives in the sidebar on every page (above the
   copyright line) — skillgrowth is MIT-licensed and issues/PRs are
   genuinely welcome.
@@ -263,6 +267,22 @@ This is a coarse, single-password gate, not a real auth system — fine for
 "keep casual visitors and bots out of an internet-facing instance," not a
 substitute for a reverse proxy's own auth (or a VPN/local network) if you
 need anything stronger.
+
+### Using it from your phone
+
+To reach a home server from outside your network, one low-effort option is
+[Tailscale](https://tailscale.com): install it on the server and your
+phone, then let it put HTTPS in front of the app:
+
+```bash
+sudo tailscale up
+sudo tailscale serve --bg 8000   # https://<machine>.<tailnet>.ts.net
+```
+
+Open that `https://….ts.net` address on your phone and add it to the home
+screen. Use that one address at home too, not the LAN IP. A different
+address counts as a different app to the browser, with its own separate
+offline queue, and the offline queue's app shell only works over HTTPS.
 
 ### Optional MCP server
 

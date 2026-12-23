@@ -1,4 +1,5 @@
-from datetime import date
+import uuid
+from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -18,6 +19,15 @@ class LearningActivityIn(BaseModel):
     activity_date: Optional[date] = None
     expiry_date: Optional[date] = None
     notes: str = ""
+
+
+class LearningActivityCreateIn(LearningActivityIn):
+    # Create-only, sent by the PWA's offline queue (see TextEvidenceIn in
+    # app/routers/evidence.py). The id is reused for the backing
+    # EvidenceEntry too, so a resend after a half-finished create can't
+    # leave a duplicate feed entry behind.
+    id: Optional[uuid.UUID] = None
+    captured_at: Optional[datetime] = None
 
 
 class LearningResumeInclusionIn(BaseModel):
@@ -43,7 +53,12 @@ def list_learning(session: Session = Depends(get_session)) -> list[LearningActiv
 
 
 @router.post("", operation_id="add_learning_activity")
-def create_learning(payload: LearningActivityIn, session: Session = Depends(get_session)) -> LearningResult:
+def create_learning(payload: LearningActivityCreateIn, session: Session = Depends(get_session)) -> LearningResult:
+    activity_id = str(payload.id) if payload.id else None
+    if activity_id is not None:
+        existing = session.get(LearningActivity, activity_id)
+        if existing is not None:
+            return LearningResult(activity=existing, linked_skills=[])
     settings = session.get(Settings, 1)
     text = services.text_block(種別=payload.activity_type, タイトル=payload.title, メモ=payload.notes)
     # "certification" gets its own EvidenceEntry.source_type so the Activity
@@ -53,8 +68,12 @@ def create_learning(payload: LearningActivityIn, session: Session = Depends(get_
     # generic "learning_activity" tag, which is the correct catch-all for
     # those.
     source_type = "certification" if payload.activity_type == "certification" else "learning_activity"
-    entry, linked = services.record_evidence_and_extract(session, source_type, text, settings)
-    activity = LearningActivity(**payload.model_dump(), evidence_id=entry.id)
+    entry, linked = services.record_evidence_and_extract(
+        session, source_type, text, settings, entry_id=activity_id, created_at=payload.captured_at
+    )
+    activity = LearningActivity(**payload.model_dump(exclude={"id", "captured_at"}), evidence_id=entry.id)
+    if activity_id is not None:
+        activity.id = activity_id
     session.add(activity)
     session.commit()
     session.refresh(activity)

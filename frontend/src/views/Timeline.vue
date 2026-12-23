@@ -4,8 +4,9 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
-import { api } from '../api'
+import { api, NetworkError } from '../api'
 import { tagStyle } from '../hue'
+import { enqueue, newId } from '../offlineQueue'
 
 const PAGE_SIZE = 50
 const MAX_HIGHLIGHT_SEARCH_PAGES = 10
@@ -42,8 +43,28 @@ const selectedTypeIsProtected = computed(
   () => activityTypes.value.find((type) => type.label === form.activity_type)?.is_protected ?? false
 )
 
+// The last list seen, so the add form still has its type choices offline
+// (an offline-queued activity needs a type like any other).
+const ACTIVITY_TYPES_CACHE_KEY = 'skillgrowth-activity-types'
+
 async function loadActivityTypes() {
-  activityTypes.value = await api.getActivityTypes()
+  try {
+    activityTypes.value = await api.getActivityTypes()
+    try {
+      localStorage.setItem(ACTIVITY_TYPES_CACHE_KEY, JSON.stringify(activityTypes.value))
+    } catch (e) {
+      // cache is a convenience; ignore storage failures
+    }
+  } catch (e) {
+    let cached = null
+    try {
+      cached = JSON.parse(localStorage.getItem(ACTIVITY_TYPES_CACHE_KEY))
+    } catch (err) {
+      // unreadable cache; fall through to rethrow
+    }
+    if (!(e instanceof NetworkError) || !cached) throw e
+    activityTypes.value = cached
+  }
   if (!activityTypes.value.some((type) => type.label === form.activity_type)) {
     form.activity_type = activityTypes.value[0]?.label ?? ''
   }
@@ -196,23 +217,36 @@ function handleCertFileChange(uploadFile) {
   certFile.value = uploadFile.raw
 }
 
+function resetForm() {
+  Object.assign(form, {
+    activity_type: activityTypes.value[0]?.label ?? '',
+    title: '',
+    activity_date: '',
+    notes: '',
+  })
+  certFile.value = null
+}
+
 async function submit() {
   submitting.value = true
+  const payload = { ...form, id: newId(), captured_at: new Date().toISOString() }
   try {
     if (certFile.value) {
       await api.addImageEvidence(certFile.value)
     }
-    await api.addLearning(form)
-    Object.assign(form, {
-      activity_type: activityTypes.value[0]?.label ?? '',
-      title: '',
-      activity_date: '',
-      notes: '',
-    })
-    certFile.value = null
+    await api.addLearning(payload)
+    resetForm()
     await Promise.all([reload(), loadMonths()])
     ElMessage.success(t('timeline.added'))
   } catch (e) {
+    // A certificate image can't be held in the offline queue, so an
+    // activity with one attached still fails here as before.
+    if (e instanceof NetworkError && !certFile.value) {
+      enqueue('learning', payload)
+      resetForm()
+      ElMessage.warning(t('offline.queued'))
+      return
+    }
     ElMessage.error(t('common.saveError'))
   } finally {
     submitting.value = false

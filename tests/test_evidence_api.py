@@ -184,3 +184,43 @@ def test_llm_failure_surfaces_as_502_with_clear_detail(client, monkeypatch):
     resp = client.post("/api/evidence/text", json={"source_type": "checkin", "text": "anything"})
     assert resp.status_code == 502
     assert "Incorrect API key provided" in resp.json()["detail"]
+
+
+def test_resending_same_client_id_does_not_duplicate_or_reextract(client, monkeypatch):
+    _enable_skill_extraction(client)
+    calls = []
+
+    def fake_extract(text, existing_skills, settings):
+        calls.append(text)
+        return [{"mention_text": text, "skill_id": None, "name": "Python", "category": "技術"}]
+
+    monkeypatch.setattr(llm, "extract_and_match_text", fake_extract)
+    payload = {"source_type": "checkin", "text": "did some Python work", "id": "6f1c2a3e-1d2b-4c5d-8e9f-0a1b2c3d4e5f"}
+
+    first = client.post("/api/evidence/text", json=payload).json()
+    second = client.post("/api/evidence/text", json=payload).json()
+
+    assert first["evidence"]["id"] == second["evidence"]["id"] == payload["id"]
+    assert len(first["linked_skills"]) == 1
+    assert second["linked_skills"] == []
+    assert len(calls) == 1
+    assert len(client.get("/api/evidence").json()) == 1
+
+
+def test_captured_at_is_kept_and_future_times_are_clamped(client):
+    past = client.post(
+        "/api/evidence/text",
+        json={"source_type": "checkin", "text": "written offline", "captured_at": "2026-12-20T09:30:00Z"},
+    ).json()
+    assert past["evidence"]["created_at"].startswith("2026-12-20T09:30:00")
+
+    future = client.post(
+        "/api/evidence/text",
+        json={"source_type": "checkin", "text": "wrong phone clock", "captured_at": "2999-01-01T00:00:00Z"},
+    ).json()
+    assert not future["evidence"]["created_at"].startswith("2999")
+
+
+def test_text_evidence_rejects_non_uuid_client_id(client):
+    resp = client.post("/api/evidence/text", json={"source_type": "checkin", "text": "x", "id": "not-a-uuid"})
+    assert resp.status_code == 422

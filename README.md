@@ -281,11 +281,11 @@ signs its own certificate, which you trust on the phone once.
    most home networks via mDNS):
 
    ```bash
-   COMPOSE_PROFILES=https
    SKILLGROWTH_HTTPS_HOST=myserver.local
    ```
 
-2. `docker compose up -d`
+2. `make up-https`. To go back to plain HTTP on `:8000` only (the
+   default), run `make up`, which also stops the HTTPS front.
 3. On the iPhone, open `http://myserver.local/root.crt` in Safari and allow
    the download. Install it under Settings → General → VPN & Device
    Management. Then turn it on under Settings → General → About →

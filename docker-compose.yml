@@ -14,7 +14,7 @@ services:
 
   # Optional HTTPS on your home network, for the phone PWA (see "Using it
   # from your phone" in the README). Off unless the "https" profile is
-  # enabled, e.g. COMPOSE_PROFILES=https in .env.
+  # enabled: `make up-https` starts it, `make up` stops it again.
   caddy:
     image: caddy:2
     profiles: [https]

@@ -39,7 +39,8 @@ commit as the change, moved into a dated section when a release is cut).
   unauthenticated as before.
 - Routine Dependabot dependency bumps (ruff, sqlmodel, pymupdf, openai,
   python-multipart, eslint, marked, vue-i18n, jsdom, docker/login-action,
-  actions/setup-node, codeql-action, node build image digest).
+  actions/setup-node, codeql-action, node build image digest,
+  postcss-selector-parser).
 - New app icon (favicon, sidebar brand mark, PWA/home-screen icons),
   replacing the Vite template's default lightning bolt: a 3D-rendered
   blue sphere with points of light spiralling upward around it.

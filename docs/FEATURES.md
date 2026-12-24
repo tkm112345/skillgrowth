@@ -582,8 +582,9 @@ enough to be hard to scan.
   shows how many are pending and retries immediately when tapped. Each
   entry keeps the time you wrote it, not the time it finally synced, and
   a resend never creates a duplicate. Edits, deletes and certificate
-  images still need a connection. To reach your home server from outside
-  at all, see "Using it from your phone" in the README.
+  images still need a connection. Opening the app from the home screen
+  while away from home needs HTTPS. See "Using it from your phone" in the
+  README for the optional home-network HTTPS setup.
 - **Global search** — a search box in the top bar, on every page, matching
   keywords against Skills (name/category), Activity (title/notes), and
   Portfolio (title/description) via SQLite FTS5. Results are grouped by

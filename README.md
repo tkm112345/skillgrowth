@@ -270,19 +270,29 @@ need anything stronger.
 
 ### Using it from your phone
 
-To reach a home server from outside your network, one low-effort option is
-[Tailscale](https://tailscale.com): install it on the server and your
-phone, then let it put HTTPS in front of the app:
+On your home Wi-Fi, the phone can open the app at the server's address. To
+also open it from the home screen while you're out, the app needs HTTPS:
+browsers only run the offline app shell on HTTPS pages. Whatever you add
+while out waits on the phone and is sent when you're back home. The bundled
+`caddy` service provides HTTPS on your home network without a domain. It
+signs its own certificate, which you trust on the phone once.
 
-```bash
-sudo tailscale up
-sudo tailscale serve --bg 8000   # https://<machine>.<tailnet>.ts.net
-```
+1. Add to `.env` (use your server's hostname; `.local` names resolve on
+   most home networks via mDNS):
 
-Open that `https://….ts.net` address on your phone and add it to the home
-screen. Use that one address at home too, not the LAN IP. A different
-address counts as a different app to the browser, with its own separate
-offline queue, and the offline queue's app shell only works over HTTPS.
+   ```bash
+   COMPOSE_PROFILES=https
+   SKILLGROWTH_HTTPS_HOST=myserver.local
+   ```
+
+2. `docker compose up -d`
+3. On the iPhone, open `http://myserver.local/root.crt` in Safari and allow
+   the download. Install it under Settings → General → VPN & Device
+   Management. Then turn it on under Settings → General → About →
+   Certificate Trust Settings.
+4. Open `https://myserver.local` and add it to the home screen. Use this
+   one address from then on. A different address counts as a different app
+   to the browser, with its own separate offline queue.
 
 ### Optional MCP server
 

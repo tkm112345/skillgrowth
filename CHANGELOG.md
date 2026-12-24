@@ -18,7 +18,10 @@ commit as the change, moved into a dated section when a release is cut).
   `POST /api/evidence/text`, `POST /api/learning` and `POST /api/bookmarks`
   accept two new optional fields for this: a client-generated `id`, which
   makes a resend idempotent, and `captured_at`. The README gains a short
-  "Using it from your phone" section (Tailscale + HTTPS).
+  "Using it from your phone" section, and `docker-compose.yml` an
+  optional `caddy` service (off unless the `https` profile is enabled)
+  that serves the app over HTTPS on your home network with its own local
+  certificate authority, so no domain is needed.
 
 - Years of experience per skill, shown in a new "Experience" column on
   the Skills page and next to each skill in a generated resume's "Skills"

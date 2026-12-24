@@ -1,0 +1,27 @@
+# Optional HTTPS front for home-network use (the "https" Compose profile).
+# Caddy signs the certificate with its own local CA, so no domain or public
+# certificate authority is involved; each phone trusts that CA once. See
+# "Using it from your phone" in the README.
+{
+	# Caddy runs in a container; there's no host trust store to install into.
+	skip_install_trust
+}
+
+{$SKILLGROWTH_HTTPS_HOST} {
+	tls internal
+	reverse_proxy app:8000
+}
+
+# Plain HTTP only serves the CA certificate (public, not a secret) so a phone
+# can download it before it trusts the HTTPS site; everything else redirects.
+http://{$SKILLGROWTH_HTTPS_HOST} {
+	handle /root.crt {
+		root * /data/caddy/pki/authorities/local
+		# iOS only offers to install the certificate with this type.
+		header Content-Type application/x-x509-ca-cert
+		file_server
+	}
+	handle {
+		redir https://{host}{uri}
+	}
+}

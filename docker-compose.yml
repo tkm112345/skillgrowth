@@ -11,3 +11,24 @@ services:
       SKILLGROWTH_BASIC_AUTH_USER: ${SKILLGROWTH_BASIC_AUTH_USER:-}
       SKILLGROWTH_BASIC_AUTH_PASS: ${SKILLGROWTH_BASIC_AUTH_PASS:-}
     restart: unless-stopped
+
+  # Optional HTTPS on your home network, for the phone PWA (see "Using it
+  # from your phone" in the README). Off unless the "https" profile is
+  # enabled, e.g. COMPOSE_PROFILES=https in .env.
+  caddy:
+    image: caddy:2
+    profiles: [https]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    environment:
+      SKILLGROWTH_HTTPS_HOST: ${SKILLGROWTH_HTTPS_HOST:-localhost}
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

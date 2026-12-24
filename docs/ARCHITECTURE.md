@@ -1410,7 +1410,7 @@ either.
 Three create forms — the Dashboard check-in (`POST /api/evidence/text`),
 the Activity add form (`POST /api/learning`) and new bookmarks
 (`POST /api/bookmarks`) — keep working when the server can't be reached,
-e.g. on a phone outside Tailscale coverage. `frontend/src/offlineQueue.js`
+e.g. on a phone away from the home network. `frontend/src/offlineQueue.js`
 holds such submissions in `localStorage` and replays them in order on app
 start, on the `online` event, when the page becomes visible, and every 60
 seconds while anything is pending (iOS has no Background Sync, so nothing

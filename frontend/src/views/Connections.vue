@@ -113,7 +113,14 @@ const graphOption = computed(() => {
     degree[e.source] = (degree[e.source] || 0) + 1
     degree[e.target] = (degree[e.target] || 0) + 1
   }
-  const categories = Object.keys(TYPE_LABEL_KEYS).map((type) => ({ name: t(TYPE_LABEL_KEYS[type]) }))
+  // Give each legend entry the same shape/color as its nodes; without an
+  // itemStyle the legend falls back to ECharts' default palette. Skill nodes
+  // are colored per category, so their entry is a neutral circle instead.
+  const categories = Object.keys(TYPE_LABEL_KEYS).map((type) => ({
+    name: t(TYPE_LABEL_KEYS[type]),
+    symbol: type === 'skill' ? 'circle' : 'diamond',
+    itemStyle: { color: type === 'skill' ? ink.value : colorFor({ type }) },
+  }))
   const categoryIndex = Object.fromEntries(Object.keys(TYPE_LABEL_KEYS).map((type, i) => [type, i]))
 
   return {
@@ -121,7 +128,7 @@ const graphOption = computed(() => {
       formatter: (params) =>
         params.dataType === 'node' ? `${t(TYPE_LABEL_KEYS[params.data.rawType])}: ${params.data.rawLabel}` : '',
     },
-    legend: { data: categories.map((c) => c.name), textStyle: { color: ink.value } },
+    legend: { data: categories.map((c) => ({ name: c.name, icon: c.symbol })), textStyle: { color: ink.value } },
     series: [
       {
         type: 'graph',

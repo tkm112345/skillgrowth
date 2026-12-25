@@ -405,7 +405,8 @@
     "resumeTemplateTagPersonalValues": "Personal values (only shown if turned on under Vision)",
     "resumeMdTemplateHeader": "Markdown template",
     "resumeMdTemplateHint": "Like the Word template above, but for a Markdown file — upload a .md file with tags like {'{'}{'{'} self_pr {'}'}{'}'} (see the tag reference below) and fill it with your current data on demand. Also deterministic: no LLM involved.",
-    "resumeMdTemplateTagsHint": "Place these anywhere in your .md template using plain Jinja2 syntax (not Word's {'{'}{'{'}p ... {'}'}{'}'} form) — they're replaced with your data when you generate. education always renders as plain text; the others follow the format picked above."
+    "resumeMdTemplateTagsHint": "Place these anywhere in your .md template using plain Jinja2 syntax (not Word's {'{'}{'{'}p ... {'}'}{'}'} form) — they're replaced with your data when you generate. education always renders as plain text; the others follow the format picked above.",
+    "resumeMdTemplateChooseFile": "Choose .md file"
   },
   "rirekisho": {
     "personalInfoHeader": "Rirekisho: Personal info",

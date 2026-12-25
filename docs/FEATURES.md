@@ -311,7 +311,10 @@ A force-directed node/edge graph showing how your skills connect to the
 career milestones that back them — which certifications, jobs, projects,
 and education gave rise to which skills, and which projects belong to
 which job or portfolio piece. Node size grows with how many connections a
-node has. Clicking a node navigates to that entity's page (Skills,
+node has. Skills are circles colored by their category; every other type
+is a diamond in a fixed color per type, and the legend uses the same
+shapes and colors (Skill is a neutral circle, since its nodes vary by
+category). Clicking a node navigates to that entity's page (Skills,
 Certifications, Profile, or Portfolio — there's no per-item deep link
 since none of those pages have one yet).
 
@@ -601,7 +604,8 @@ enough to be hard to scan.
   what's remembered from then on, regardless of screen width. When
   expanded, its width can also be dragged from its right edge (remembered
   per browser too); the default width is wide enough that every nav label
-  fits without truncating.
+  fits without truncating. The icon and name at the top of the sidebar
+  link back to the Dashboard.
 - **Category/type color coding** — skill categories and activity source
   types are each assigned one of 8 accent hues by a deterministic hash of
   their name, so the same category always gets the same color across the

@@ -729,7 +729,7 @@ async function selectSelfPR(pr) {
         accept=".md"
         :on-change="handleMdTemplateFileChange"
       >
-        <el-button size="small">{{ t('export.resumeTemplateChooseFile') }}</el-button>
+        <el-button size="small">{{ t('export.resumeMdTemplateChooseFile') }}</el-button>
       </el-upload>
       <el-button
         type="primary"

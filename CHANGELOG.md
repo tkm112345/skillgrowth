@@ -33,6 +33,9 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Changed
 
+- Sidebar nav text is slightly larger (15px) with a little more vertical
+  spacing between rows, and the icon and name at the top of the sidebar
+  now link back to the Dashboard.
 - `docker-compose.yml` now passes `SKILLGROWTH_BASIC_AUTH_USER`/`_PASS`
   through to the container, so the optional Basic Auth gate can be turned
   on by setting them in a `.env` file. Unset, the app stays
@@ -53,6 +56,13 @@ commit as the change, moved into a dated section when a release is cut).
   password containing non-ASCII characters (e.g. typed with a Japanese
   IME still on) crashed the request with a 500 Internal Server Error
   instead of rejecting it with 401 and prompting again.
+- Skill Network legend colors didn't match the nodes (it fell back to
+  ECharts' default palette). Each entry now uses its nodes' shape and
+  color; Skill is a neutral circle since skill nodes vary by category.
+- The Markdown template's file button on the Resume page said
+  "Choose .docx file"; it now says "Choose .md file".
+- Reworded an awkward, unfinished sentence in the Japanese "Why this
+  exists" text on the Concept page.
 
 ### Security
 - Ran `npm audit fix` on the frontend lockfile to clear every high/critical

@@ -119,10 +119,10 @@ onMounted(async () => {
 <template>
   <el-container class="shell" :class="{ 'no-select': resizing }">
     <el-aside :width="collapsed ? '60px' : `${sidebarWidth}px`" class="sidebar" :class="{ 'sidebar-resizing': resizing }">
-      <div class="brand">
+      <router-link to="/" class="brand" :aria-label="t('app.brand')">
         <img src="/favicon.png" alt="" class="brand-mark" />
         <span class="brand-text" v-show="!collapsed">{{ t('app.brand') }}</span>
-      </div>
+      </router-link>
       <el-menu :default-active="route.path" :collapse="collapsed" router class="nav">
         <el-sub-menu index="group-overview">
           <template #title>
@@ -297,6 +297,7 @@ onMounted(async () => {
 .sidebar {
   --el-menu-active-color: var(--ink-primary);
   --el-menu-text-color: var(--ink-secondary);
+  --el-menu-item-font-size: 15px;
   position: relative;
   border-right: 1px solid var(--el-border-color);
   background: var(--page-bg);
@@ -331,6 +332,8 @@ onMounted(async () => {
   gap: 0.55rem;
   padding: 1.1rem 1rem 0.75rem;
   white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
 }
 
 .brand-mark {
@@ -357,8 +360,8 @@ onMounted(async () => {
 .nav :deep(.el-sub-menu__title) {
   border-radius: 6px;
   margin: 1px 8px;
-  height: 32px;
-  line-height: 32px;
+  height: 36px;
+  line-height: 36px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -375,8 +378,8 @@ onMounted(async () => {
 }
 
 .nav :deep(.el-sub-menu .el-menu-item) {
-  height: 30px;
-  line-height: 30px;
+  height: 34px;
+  line-height: 34px;
   min-width: 0;
 }
 

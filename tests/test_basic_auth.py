@@ -27,6 +27,11 @@ def test_credentials_valid_rejects_malformed_header():
     assert not _credentials_valid("Basic not-valid-base64!!", "alice", "secret")
 
 
+def test_credentials_valid_rejects_non_ascii_input():
+    # e.g. typed with a Japanese IME still on — must be a plain 401, not a 500
+    assert not _credentials_valid(_basic_header("ａｌｉｃｅ", "パスワード")["Authorization"], "alice", "secret")
+
+
 def _app_with_ping_and_health():
     app = FastAPI()
 

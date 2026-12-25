@@ -22,8 +22,11 @@ def _credentials_valid(header: str | None, user: str, password: str) -> bool:
     except (ValueError, UnicodeDecodeError):
         return False
     # secrets.compare_digest, not ==, so a wrong guess can't be timed to
-    # learn how many leading characters it got right.
-    return secrets.compare_digest(given_user, user) and secrets.compare_digest(given_password, password)
+    # learn how many leading characters it got right. Compared as bytes:
+    # with str arguments it raises TypeError on any non-ASCII input.
+    return secrets.compare_digest(given_user.encode(), user.encode()) and secrets.compare_digest(
+        given_password.encode(), password.encode()
+    )
 
 
 def setup_basic_auth(app: FastAPI) -> None:

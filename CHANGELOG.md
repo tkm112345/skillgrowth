@@ -47,6 +47,13 @@ commit as the change, moved into a dated section when a release is cut).
   `favicon.svg` is now `favicon.png`, and iOS gets a dedicated opaque
   `apple-touch-icon.png`.
 
+### Fixed
+
+- With the optional Basic Auth gate enabled, entering a username or
+  password containing non-ASCII characters (e.g. typed with a Japanese
+  IME still on) crashed the request with a 500 Internal Server Error
+  instead of rejecting it with 401 and prompting again.
+
 ### Security
 - Ran `npm audit fix` on the frontend lockfile to clear every high/critical
   advisory at once (vite 8.4.5, vue-i18n/@intlify 11.5.3, dompurify 3.5.2,

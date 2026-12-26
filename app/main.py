@@ -39,11 +39,13 @@ from app.routers import (
     skills,
     vision,
 )
+from app.security import setup_security
 
 VERSION = (Path(__file__).resolve().parent.parent / "VERSION").read_text().strip()
 
 app = FastAPI(title="skillgrowth", version=VERSION)
 setup_basic_auth(app)
+setup_security(app)
 
 
 @app.exception_handler(LLMRequestError)

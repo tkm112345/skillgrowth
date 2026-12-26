@@ -88,6 +88,15 @@ commit as the change, moved into a dated section when a release is cut).
   exists" text on the Concept page.
 
 ### Security
+- A page on another site could make your browser send a state-changing
+  request to your instance — most seriously `POST /api/backup/reset-all`,
+  which needs no body and so wiped every table from a plain cross-site
+  form — even with the Basic Auth gate on, since browsers attach cached
+  credentials. Cross-site POST/PUT/PATCH/DELETE requests are now rejected
+  with 403 (`Sec-Fetch-Site`, falling back to `Origin`); curl, MCP clients
+  and other non-browser callers are unaffected. Responses also carry
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and
+  `Referrer-Policy: same-origin`.
 - Ran `npm audit fix` on the frontend lockfile to clear every high/critical
   advisory at once (vite 8.4.5, vue-i18n/@intlify 11.5.3, dompurify 3.5.2,
   cross-spawn 7.1.2, parse5 8.1.1, terser 5.51.4). Individual Dependabot

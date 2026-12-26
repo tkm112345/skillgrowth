@@ -31,6 +31,24 @@ user-chosen credentials, and gating it would make the `Dockerfile`'s
 `HEALTHCHECK` above start failing the moment this env-var gate is turned
 on, even though the app itself is healthy.
 
+`app/security.py::setup_security(app)` is always on. It rejects
+POST/PUT/PATCH/DELETE with 403 when a browser sent the request on behalf
+of another site: `Sec-Fetch-Site: cross-site`/`same-site` when that header
+is present (every current browser), otherwise an `Origin` whose host
+differs from `Host` (or `Origin: null`). A request with neither header —
+curl, MCP clients, scripts — is let through. This is the CSRF defence: the
+SPA is always same-origin, FastAPI's JSON content-type check already
+refuses text/plain bodies, but body-less POSTs (`reset-all`, `load-sample`,
+`generate`) and multipart uploads were reachable from a cross-site form,
+and cached Basic Auth credentials ride along. Not a token scheme because
+there's no session to bind a token to, and the frontend would need a
+bootstrap request for nothing `Sec-Fetch-Site` doesn't already give. It
+also adds `X-Content-Type-Options`, `X-Frame-Options` and
+`Referrer-Policy` to every response (no CSP yet — Element Plus and ECharts
+inject inline styles, so a useful policy needs its own testing pass).
+Registered after `setup_basic_auth`, so it runs first and a cross-site
+request is refused before credentials are even checked.
+
 ## MCP server
 
 `app/mcp_server.py::setup_mcp(app)` mounts an [MCP](https://modelcontextprotocol.io)

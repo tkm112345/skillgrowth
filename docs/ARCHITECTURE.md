@@ -1500,6 +1500,14 @@ the log never loses an entry without the user asking for that entry by
 name. An upload file is kept while another entry still points at it (a
 restored backup can leave two entries on one file).
 
+Month boundaries follow the browser's time zone: the feed groups headings
+with the browser's local `Date`, so `GET /api/evidence/months` and the
+`year`/`month` filter on `GET /api/evidence` take `tz` (an IANA name from
+`Intl.DateTimeFormat().resolvedOptions().timeZone`, sent by `api.js`) and
+cut months there via `zoneinfo` — counted in Python, since SQLite's
+`strftime` can't apply a DST-aware zone. Missing or unknown `tz` means UTC,
+the previous behavior.
+
 `PATCH /api/evidence/{id}` (`{"created_at": ...}`) moves an entry in time,
 the same correction `captured_at` makes for offline submissions: the feed
 groups by `created_at`, so an entry written days after the fact can be put

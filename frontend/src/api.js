@@ -47,6 +47,10 @@ async function requestBlob(path, options = {}) {
   return res.blob()
 }
 
+function browserTimeZone() {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+}
+
 export const api = {
   getSkills: () => request('/skills'),
   addSkill: (name, category, proficiency) =>
@@ -70,13 +74,15 @@ export const api = {
   setSkillProjects: (id, projectIds) =>
     request(`/skills/${id}/projects`, { method: 'PUT', body: JSON.stringify({ project_ids: projectIds }) }),
 
+  // tz: the browser's time zone, so the server cuts months where the feed's
+  // headings (grouped in local time) do.
   getEvidence: (limit = 50, offset = 0, year = null, month = null) => {
-    const params = new URLSearchParams({ limit, offset })
+    const params = new URLSearchParams({ limit, offset, tz: browserTimeZone() })
     if (year != null) params.set('year', year)
     if (month != null) params.set('month', month)
     return request(`/evidence?${params.toString()}`)
   },
-  getEvidenceMonths: () => request('/evidence/months'),
+  getEvidenceMonths: () => request(`/evidence/months?${new URLSearchParams({ tz: browserTimeZone() })}`),
   deleteEvidence: (id) => request(`/evidence/${id}`, { method: 'DELETE' }),
   updateEvidenceDate: (id, createdAt) =>
     request(`/evidence/${id}`, { method: 'PATCH', body: JSON.stringify({ created_at: createdAt }) }),

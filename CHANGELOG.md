@@ -78,6 +78,11 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Fixed
 
+- Activity: the "jump to month" list and its counts cut months in UTC
+  while the feed's headings use your local time, so (in Japan) anything
+  recorded between midnight and 9 a.m. on the 1st sat under one month's
+  heading but was counted in, and only reachable from, the previous month.
+  Both now use the browser's time zone.
 - Certifications registered from Resume Import showed up in the Activity
   log under the month they were imported rather than the month on the
   certification. They are now filed under their own date (undated ones

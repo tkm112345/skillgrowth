@@ -245,7 +245,8 @@ Log page, and a read-only feed that already showed the same entries):
   free text behind them.)
 - **Jump to month** — a dropdown, grouped by year with a count per month,
   built from a server-side aggregate rather than whatever happens to be
-  loaded in the browser. Picking a month replaces the feed with just that
+  loaded in the browser. Months are cut in your browser's time zone, the
+  same as the feed's headings. Picking a month replaces the feed with just that
   month's entries (still paginated 50 at a time within it); clearing the
   selection returns to the normal newest-first feed. This is what makes
   jumping to an old month cheap even once the log has years of entries —

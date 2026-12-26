@@ -336,3 +336,36 @@ def test_delete_keeps_upload_still_used_by_another_entry(client, session, tmp_pa
     assert shared.exists()
     client.delete(f"/api/evidence/{second.id}")
     assert not shared.exists()
+
+
+def _add_at(session, text, moment):
+    session.add(EvidenceEntry(source_type="checkin", raw_input=text, created_at=moment))
+    session.commit()
+
+
+def test_months_and_month_filter_follow_the_browser_time_zone(client, session):
+    # 2022-03-31 15:30 UTC is 2022-04-01 00:30 in Tokyo: the feed heading
+    # (browser-local) says April, so the month list and filter must too.
+    _add_at(session, "april in tokyo", datetime(2022, 3, 31, 15, 30, tzinfo=timezone.utc))
+
+    months = client.get("/api/evidence/months?tz=Asia/Tokyo").json()
+    assert months == [{"year": 2022, "month": 4, "count": 1}]
+    assert [e["raw_input"] for e in client.get("/api/evidence?year=2022&month=4&tz=Asia/Tokyo").json()] == [
+        "april in tokyo"
+    ]
+    assert client.get("/api/evidence?year=2022&month=3&tz=Asia/Tokyo").json() == []
+
+
+def test_months_without_or_with_unknown_tz_fall_back_to_utc(client, session):
+    _add_at(session, "x", datetime(2022, 3, 31, 15, 30, tzinfo=timezone.utc))
+
+    for query in ("", "?tz=Not/AZone"):
+        assert client.get(f"/api/evidence/months{query}").json() == [{"year": 2022, "month": 3, "count": 1}]
+
+
+def test_month_filter_handles_dst_zone(client, session):
+    # New York is UTC-4 in July: 2024-08-01 03:00 UTC is still July 31 there.
+    _add_at(session, "late july ny", datetime(2024, 8, 1, 3, 0, tzinfo=timezone.utc))
+
+    assert client.get("/api/evidence/months?tz=America/New_York").json() == [{"year": 2024, "month": 7, "count": 1}]
+    assert len(client.get("/api/evidence?year=2024&month=7&tz=America/New_York").json()) == 1

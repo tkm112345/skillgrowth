@@ -1,12 +1,14 @@
 import uuid
-from datetime import datetime, timezone
+from collections import Counter
+from datetime import datetime, timezone, tzinfo
 from pathlib import Path
 from typing import Optional
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pymupdf
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
-from sqlmodel import Session, func, select
+from sqlmodel import Session, select
 
 from app import llm, services
 from app.db import UPLOAD_DIR, get_session
@@ -74,23 +76,35 @@ def _owned_evidence_ids(session: Session, evidence_ids: list[str]) -> set[str]:
     return owned
 
 
+def _zone(tz: str | None) -> tzinfo:
+    """The browser's IANA time zone, or UTC when absent/unknown (older
+    clients, or a Python without tz data)."""
+    if not tz:
+        return timezone.utc
+    try:
+        return ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError):
+        return timezone.utc
+
+
 @router.get("")
 def list_evidence(
     limit: int = 50,
     offset: int = 0,
     year: int | None = None,
     month: int | None = None,
+    tz: str | None = None,
     session: Session = Depends(get_session),
 ) -> list[dict]:
     query = select(EvidenceEntry)
     if year is not None and month is not None:
-        start = datetime(year, month, 1, tzinfo=timezone.utc)
-        end = (
-            datetime(year + 1, 1, 1, tzinfo=timezone.utc)
-            if month == 12
-            else datetime(year, month + 1, 1, tzinfo=timezone.utc)
+        zone = _zone(tz)
+        start = datetime(year, month, 1, tzinfo=zone)
+        end = datetime(year + 1, 1, 1, tzinfo=zone) if month == 12 else datetime(year, month + 1, 1, tzinfo=zone)
+        query = query.where(
+            EvidenceEntry.created_at >= start.astimezone(timezone.utc),
+            EvidenceEntry.created_at < end.astimezone(timezone.utc),
         )
-        query = query.where(EvidenceEntry.created_at >= start, EvidenceEntry.created_at < end)
     rows = session.exec(query.order_by(EvidenceEntry.created_at.desc()).offset(offset).limit(limit)).all()
     sample_ids = sample_record_ids(session, "evidence")
     # deletable: no row owns the entry any more (or never did), so the feed
@@ -104,18 +118,18 @@ def list_evidence(
 
 
 @router.get("/months")
-def list_evidence_months(session: Session = Depends(get_session)) -> list[EvidenceMonthCount]:
-    bucket = func.strftime("%Y-%m", EvidenceEntry.created_at)
-    rows = session.exec(
-        select(
-            func.strftime("%Y", EvidenceEntry.created_at),
-            func.strftime("%m", EvidenceEntry.created_at),
-            func.count(EvidenceEntry.id),
-        )
-        .group_by(bucket)
-        .order_by(bucket.desc())
-    ).all()
-    return [EvidenceMonthCount(year=int(y), month=int(m), count=c) for y, m, c in rows]
+def list_evidence_months(tz: str | None = None, session: Session = Depends(get_session)) -> list[EvidenceMonthCount]:
+    """Entry counts per month in the caller's time zone (`tz`, an IANA name
+    the frontend reads from the browser), so the month list and filter agree
+    with the feed's headings, which the browser groups in local time. Bucketed
+    in Python rather than SQL: SQLite can't apply a DST-aware zone."""
+    zone = _zone(tz)
+    counts: Counter[tuple[int, int]] = Counter()
+    for created_at in session.exec(select(EvidenceEntry.created_at)).all():
+        utc = created_at if created_at.tzinfo else created_at.replace(tzinfo=timezone.utc)
+        local = utc.astimezone(zone)
+        counts[(local.year, local.month)] += 1
+    return [EvidenceMonthCount(year=y, month=m, count=c) for (y, m), c in sorted(counts.items(), reverse=True)]
 
 
 @router.post("/text")

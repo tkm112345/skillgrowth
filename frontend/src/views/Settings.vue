@@ -28,6 +28,7 @@ const testing = ref(false)
 const testResult = ref(null)
 const aboutVisible = ref(false)
 const version = ref('')
+const extensions = ref([])
 
 onMounted(async () => {
   try {
@@ -39,12 +40,25 @@ onMounted(async () => {
     loading.value = false
   }
   try {
+    extensions.value = await api.getExtensions()
+  } catch (e) {
+    ElMessage.error(t('common.loadError'))
+  }
+  try {
     const res = await fetch('/api/version')
     version.value = (await res.json()).version
   } catch (e) {
     // version display is cosmetic; ignore failures silently
   }
 })
+
+async function toggleExtension(ext, enabled) {
+  try {
+    Object.assign(ext, await api.setExtensionEnabled(ext.id, enabled))
+  } catch (e) {
+    ElMessage.error(e.message)
+  }
+}
 
 async function testConnection() {
   testing.value = true
@@ -293,6 +307,32 @@ async function resetAllData() {
       </el-card>
     </el-tab-pane>
 
+    <el-tab-pane :label="t('settings.tabExtensions')">
+      <el-card shadow="never" class="backup-card">
+        <template #header>{{ t('settings.extensionsHeader') }}</template>
+        <p class="backup-hint">{{ t('settings.extensionsHint') }}</p>
+        <p v-if="!extensions.length" class="backup-hint">{{ t('settings.extensionsEmpty') }}</p>
+        <div v-for="ext in extensions" :key="ext.id" class="extension-row">
+          <div class="extension-info">
+            <strong>{{ ext.name }}</strong>
+            <el-tag size="small" class="extension-kind">{{ t(`settings.extensionKind.${ext.kind}`) }}</el-tag>
+            <p class="backup-hint">{{ ext.description }}</p>
+            <p v-if="!ext.toggleable" class="backup-hint">
+              {{ t('settings.extensionsEnvHint', { vars: ext.required_env.join(', ') }) }}
+            </p>
+          </div>
+          <el-switch
+            v-if="ext.toggleable"
+            :model-value="ext.enabled"
+            @change="(v) => toggleExtension(ext, v)"
+          />
+          <el-tag v-else :type="ext.enabled ? 'success' : 'info'" size="small">
+            {{ ext.enabled ? t('settings.extensionsActive') : t('settings.extensionsInactive') }}
+          </el-tag>
+        </div>
+      </el-card>
+    </el-tab-pane>
+
     <el-tab-pane :label="t('settings.tabAbout')">
       <el-card shadow="never" class="backup-card">
         <template #header>{{ t('settings.aboutHeader') }}</template>
@@ -391,5 +431,18 @@ async function resetAllData() {
 
 .import-btn {
   margin-top: 0.75rem;
+}
+
+.extension-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.extension-kind {
+  margin-left: 0.5rem;
 }
 </style>

@@ -8,6 +8,7 @@ from sqlmodel import Session, text
 
 from app.basic_auth import setup_basic_auth
 from app.db import engine, init_db
+from app.extensions import load_extensions
 from app.llm import LLMRequestError
 from app.logging_config import setup_logging
 from app.mcp_server import setup_mcp
@@ -18,6 +19,7 @@ from app.routers import (
     consult,
     evidence,
     export,
+    extensions,
     goals,
     graph,
     learning,
@@ -88,6 +90,11 @@ app.include_router(rirekisho_templates.router)
 app.include_router(resume_import.router)
 app.include_router(bookmarks.router)
 app.include_router(planned_certifications.router)
+app.include_router(extensions.router)
+
+# Extensions may add routes, so this also has to run before setup_mcp and
+# the SPA fallback route below (see app/extensions.py).
+load_extensions(app)
 
 # Must come after every include_router above (reads the app's OpenAPI
 # schema at construction time) and before the SPA fallback route below

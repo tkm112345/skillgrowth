@@ -496,7 +496,8 @@
     "gapCheckRun": "自分のスキルと照合する",
     "gapCheckMatched": "既に満たしている項目",
     "gapCheckMissing": "まだ見つからない項目",
-    "gapCheckError": "確認に失敗しました: {error}"
+    "gapCheckError": "確認に失敗しました: {error}",
+    "consultAgentDefault": "標準のキャリアコンサルタント（エージェントを選ぶと切り替え）"
   },
   "settings": {
     "title": "設定",
@@ -553,7 +554,18 @@
     "resetAllSuccess": "全データをリセットしました。",
     "aboutHeader": "アプリについて",
     "aboutOpen": "アプリについて表示",
-    "aboutLicense": "ライセンス: MIT"
+    "aboutLicense": "ライセンス: MIT",
+    "tabExtensions": "拡張機能",
+    "extensionsHeader": "インストール済みの拡張機能",
+    "extensionsHint": "拡張機能は extensions/ フォルダ（と、設定されていれば SKILLGROWTH_EXTENSIONS_DIR）に置き、起動時に読み込まれます。相談エージェントのパックはここでオン・オフでき、外部連携は環境変数で設定します。",
+    "extensionsEmpty": "拡張機能はインストールされていません。",
+    "extensionsEnvHint": "有効にするには次の環境変数を設定: {vars}",
+    "extensionsActive": "有効",
+    "extensionsInactive": "未設定",
+    "extensionKind": {
+      "consult_agents": "相談エージェント",
+      "python": "外部連携"
+    }
   },
   "contribute": {
     "button": "CONTRIBUTE",

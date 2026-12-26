@@ -144,7 +144,8 @@ Full feature list: [docs/FEATURES.md](docs/FEATURES.md) ([日本語](docs/FEATUR
 - **AI Career Support** — the only features that call an LLM on demand:
   Career Consult (a saved, multi-turn chat with an AI career consultant,
   grounded in your actual skills/activity/history/goals on every
-  message), growth guidance toward each Dashboard goal, and a
+  message, with an optional agent persona such as a tech lead mentor or
+  a job change advisor), growth guidance toward each Dashboard goal, and a
   job-posting gap check (paste a job description to see which of its
   requirements you already meet).
 - **Settings** — language, theme (light/dark/system) and an accent color,
@@ -293,6 +294,17 @@ signs its own certificate, which you trust on the phone once.
 4. Open `https://myserver.local` and add it to the home screen. Use this
    one address from then on. A different address counts as a different app
    to the browser, with its own separate offline queue.
+
+### Extensions
+
+Extensions are folders under `extensions/` (or `SKILLGROWTH_EXTENSIONS_DIR`)
+that add to the backend without editing the app's code: extra Career
+Consult agent personas (switch packs on/off on Settings → Extensions), and
+integrations such as the bundled Slack one — set
+`SKILLGROWTH_SLACK_APP_TOKEN` and `SKILLGROWTH_SLACK_USER_ID` and every DM
+you send to your Slack app is saved as a Quick update check-in. See
+[`docs/FEATURES.md`](docs/FEATURES.md#extensions) for the folder layout
+and Slack app setup.
 
 ### Optional MCP server
 

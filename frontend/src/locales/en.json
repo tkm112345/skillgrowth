@@ -496,7 +496,8 @@
     "gapCheckRun": "Check against my skills",
     "gapCheckMatched": "You already have",
     "gapCheckMissing": "Not found yet",
-    "gapCheckError": "Failed to check: {error}"
+    "gapCheckError": "Failed to check: {error}",
+    "consultAgentDefault": "Standard career consultant (choose an agent to change)"
   },
   "settings": {
     "title": "Settings",
@@ -553,7 +554,18 @@
     "resetAllSuccess": "All data has been reset.",
     "aboutHeader": "About this app",
     "aboutOpen": "About",
-    "aboutLicense": "License: MIT"
+    "aboutLicense": "License: MIT",
+    "tabExtensions": "Extensions",
+    "extensionsHeader": "Installed extensions",
+    "extensionsHint": "Extensions live in the extensions/ folder (plus SKILLGROWTH_EXTENSIONS_DIR, if set) and are read at startup. Consult agent packs can be switched on and off here; integrations are configured through environment variables.",
+    "extensionsEmpty": "No extensions installed.",
+    "extensionsEnvHint": "Enabled by setting: {vars}",
+    "extensionsActive": "Active",
+    "extensionsInactive": "Not configured",
+    "extensionKind": {
+      "consult_agents": "Consult agents",
+      "python": "Integration"
+    }
   },
   "contribute": {
     "button": "CONTRIBUTE",

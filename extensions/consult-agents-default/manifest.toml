@@ -1,0 +1,4 @@
+id = "consult-agents-default"
+name = "Default consult agents"
+kind = "consult_agents"
+description = "Additional Career Consult personas bundled with skillgrowth."

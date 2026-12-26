@@ -125,6 +125,8 @@ def init_db() -> None:
     _ensure_column(engine, "activitytype", "include_in_resume", "BOOLEAN DEFAULT 0")
     _ensure_column(engine, "externallink", "include_in_resume", "BOOLEAN DEFAULT 0")
     _ensure_column(engine, "portfolioitem", "include_in_resume", "BOOLEAN DEFAULT 0")
+    _ensure_column(engine, "consultsession", "agent_id", "TEXT")
+    _ensure_column(engine, "settings", "disabled_extensions", "TEXT DEFAULT ''")
     _ensure_index(engine, "skilllink", "evidence_id")
     _ensure_index(engine, "skilllink", "skill_id")
     _ensure_index(engine, "education", "evidence_id")

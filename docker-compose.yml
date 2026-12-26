@@ -5,11 +5,20 @@ services:
       - "8000:8000"
     volumes:
       - ./data:/app/data
+      # Optional: your own extensions (see docs/FEATURES.md, "Extensions").
+      # Uncomment this line and SKILLGROWTH_EXTENSIONS_DIR below, then put
+      # extension folders in ./extensions-local.
+      # - ./extensions-local:/app/extensions-local:ro
     environment:
       # Optional Basic Auth gate — set both in a .env file next to this one
       # (gitignored). Left unset, the app stays unauthenticated.
       SKILLGROWTH_BASIC_AUTH_USER: ${SKILLGROWTH_BASIC_AUTH_USER:-}
       SKILLGROWTH_BASIC_AUTH_PASS: ${SKILLGROWTH_BASIC_AUTH_PASS:-}
+      # SKILLGROWTH_EXTENSIONS_DIR: /app/extensions-local
+      # Optional Slack extension (extensions/slack-socket): a DM to your
+      # Slack app becomes an activity log check-in. Needs both values.
+      SKILLGROWTH_SLACK_APP_TOKEN: ${SKILLGROWTH_SLACK_APP_TOKEN:-}
+      SKILLGROWTH_SLACK_USER_ID: ${SKILLGROWTH_SLACK_USER_ID:-}
     restart: unless-stopped
 
   # Optional HTTPS on your home network, for the phone PWA (see "Using it

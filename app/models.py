@@ -60,6 +60,10 @@ class Settings(SQLModel, table=True):
     # LLM's reply, so letting the user edit their prompts risks breaking
     # that parsing. Consult is free-form chat, so there's nothing to break.
     consult_custom_instructions: str = ""
+    # Comma-separated ids of `consult_agents` extensions the user switched
+    # off on the Settings page (see app/extensions.py). Empty = all enabled,
+    # so an extension added later is on by default.
+    disabled_extensions: str = ""
 
 
 class CareerGoal(SQLModel, table=True):
@@ -249,6 +253,10 @@ class ConsultSession(SQLModel, table=True):
     # specialize its advice for. Per-session rather than a Settings-wide
     # default, so different conversations can target different industries.
     target_industry: Optional[str] = None
+    # Career Consult persona from a `consult_agents` extension (see
+    # app/extensions.py). None, or an id no longer installed, means the
+    # built-in persona in app/llm.py.
+    agent_id: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 

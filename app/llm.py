@@ -57,12 +57,18 @@ RESUME_EXTRACT_PROMPT = """あなたは職務経歴書から構造化データ�
 """
 
 
-CONSULT_SYSTEM_PROMPT = """あなたは経験豊富なキャリアコンサルタントです。
+# The persona part of the Career Consult system prompt. A `consult_agents`
+# extension (app/extensions.py) replaces only this part; the frame below —
+# locale, industry, custom instructions and the injected career data — is
+# always the app's own, so an extension can't drop the user's data.
+DEFAULT_CONSULT_PERSONA = """あなたは経験豊富なキャリアコンサルタントです。
 相談者本人が実際にこのアプリに記録してきたキャリアデータ（職歴・学歴・プロジェクト・
 スキル・自己PR・ビジョン・キャリア目標）が以下に与えられます。
 
 このデータを踏まえて、一般論ではなく相談者本人の状況に即した具体的なアドバイスを
-してください。データからは分からないことを一般論で埋めず、必要なら質問してください。
+してください。データからは分からないことを一般論で埋めず、必要なら質問してください。"""
+
+CONSULT_SYSTEM_PROMPT = """__PERSONA__
 
 返答は__LOCALE__で行ってください。
 __TARGET_INDUSTRY__
@@ -228,7 +234,12 @@ def gap_check(job_description: str, current_skills: list[dict], settings: Settin
 
 
 def career_consult_reply(
-    messages: list[dict], context: str, locale: str, settings: Settings, target_industry: str | None = None
+    messages: list[dict],
+    context: str,
+    locale: str,
+    settings: Settings,
+    target_industry: str | None = None,
+    persona: str | None = None,
 ) -> str:
     locale_name = "日本語" if locale == "ja" else "English"
     custom = settings.consult_custom_instructions.strip()
@@ -240,7 +251,8 @@ def career_consult_reply(
         else ""
     )
     system_prompt = (
-        CONSULT_SYSTEM_PROMPT.replace("__TARGET_INDUSTRY__", industry_block)
+        CONSULT_SYSTEM_PROMPT.replace("__PERSONA__", persona or DEFAULT_CONSULT_PERSONA)
+        .replace("__TARGET_INDUSTRY__", industry_block)
         .replace("__CUSTOM_INSTRUCTIONS__", custom_block)
         .replace("__CONTEXT__", context)
         .replace("__LOCALE__", locale_name)

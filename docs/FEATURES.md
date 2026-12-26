@@ -442,7 +442,11 @@ activity, not from this page):
   its own knowledge — no web search or external lookup involved); it's
   per-conversation rather than a global setting, so a manufacturing-focused
   conversation and an AI/IT-focused one can be kept side by side, shown as
-  a small tag next to each conversation's title in the list.
+  a small tag next to each conversation's title in the list. An optional
+  **agent** picker next to it switches the consultant's persona to one
+  provided by an extension (see Extensions below) — e.g. a tech lead
+  mentor or a job change advisor — also per conversation and shown as a
+  tag; left empty, it's the standard career consultant.
 - **Growth guidance** — for any career path goal you've written on the
   Dashboard, the LLM suggests what to develop next given your current
   skills. Only calls the LLM for goals that actually have text; if none
@@ -504,8 +508,8 @@ relate to the other entities that back them.
 
 ## Settings
 
-Split into four tabs — Appearance, LLM Connection, Data Management, and
-About — since the flat list of cards this used to be had grown long
+Split into five tabs — Appearance, LLM Connection, Data Management,
+Extensions, and About — since the flat list of cards this used to be had grown long
 enough to be hard to scan.
 
 - **Appearance** — language (English/Japanese), theme (System/Light/Dark),
@@ -563,10 +567,45 @@ enough to be hard to scan.
   Fully irreversible, so it requires two confirmations — a warning dialog,
   then typing `RESET` — rather than the single confirm the other actions
   on this page use.
+- **Extensions** — every installed extension with its kind; consult agent
+  packs have an on/off switch, integrations show whether they're active
+  and the environment variables that enable them (see Extensions below).
 - **About this app** — opens a dialog with the app name, version (read
   from `/api/version`), and the license. Filing issues/PRs moved to the
   sidebar's Contribute button (see Cross-cutting below) so it's visible
   from every page, not just Settings.
+
+## Extensions
+
+Add-ons that plug into the backend without editing the app's own code.
+Each one is a folder with a `manifest.toml`, read once at startup from the
+bundled `extensions/` folder and, if set, from `SKILLGROWTH_EXTENSIONS_DIR`
+(an extension there with the same id replaces the bundled one). A broken
+extension is logged and skipped rather than stopping the app. Two kinds:
+
+- **Consult agent packs** (`kind = "consult_agents"`) — each
+  `agents/*.md` file is one Career Consult persona: TOML front matter
+  between `+++` lines (`id`, `name_ja`/`name_en`,
+  `description_ja`/`description_en`), then the persona prompt as the body.
+  The persona replaces only the "who you are" part of the system prompt —
+  your career data, the reply language, the target industry and your
+  custom instructions are always added by the app itself. Packs can be
+  switched off on Settings → Extensions; that hides their agents for new
+  conversations, while existing conversations keep the agent they started
+  with. The bundled pack adds a **Tech lead mentor** and a **Job change
+  advisor**.
+- **Integrations** (`kind = "python"`) — a Python file exposing
+  `setup(app)`, configured only through environment variables (its
+  secrets never go into the database). The bundled one is **Slack
+  (Socket Mode)**: set `SKILLGROWTH_SLACK_APP_TOKEN` (an app-level
+  `xapp-` token with `connections:write`; the app also needs Socket Mode
+  on and the `message.im` bot event with `im:history`) and
+  `SKILLGROWTH_SLACK_USER_ID` (your own Slack member id), and every direct
+  message *you* send to that Slack app is saved as a Quick update
+  check-in, with the same skill extraction as the Dashboard. DMs from
+  anyone else, edits and bot posts are ignored, and a Slack redelivery of
+  the same message never files a duplicate. Settings → Extensions shows
+  whether it is active and which variables it needs.
 
 ## Cross-cutting
 

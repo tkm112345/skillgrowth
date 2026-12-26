@@ -22,6 +22,7 @@ RUN pip install --no-cache-dir --upgrade "pip>=26.2.2" \
     && pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+COPY extensions ./extensions
 COPY VERSION .
 COPY --from=frontend-build /frontend/dist ./frontend/dist
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

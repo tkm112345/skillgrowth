@@ -18,6 +18,8 @@ const sessions = ref([])
 const loadingSessions = ref(true)
 const startingSession = ref(false)
 const targetIndustry = ref('')
+const agents = ref([])
+const agentId = ref(null)
 
 const settings = ref(null)
 const customInstructions = ref('')
@@ -37,6 +39,11 @@ onMounted(async () => {
     ElMessage.error(t('common.loadError'))
   } finally {
     loadingSessions.value = false
+  }
+  try {
+    agents.value = await api.getConsultAgents()
+  } catch (e) {
+    ElMessage.error(t('common.loadError'))
   }
   try {
     settings.value = await api.getSettings()
@@ -59,6 +66,15 @@ async function saveCustomInstructions() {
   }
 }
 
+function agentName(agent) {
+  return locale.value === 'ja' ? agent.name_ja : agent.name_en
+}
+
+function agentNameById(id) {
+  const agent = agents.value.find((a) => a.id === id)
+  return agent ? agentName(agent) : null
+}
+
 function formatDate(iso) {
   return new Date(iso).toLocaleDateString(locale.value)
 }
@@ -66,7 +82,7 @@ function formatDate(iso) {
 async function startConsult() {
   startingSession.value = true
   try {
-    const session = await api.createConsultSession(targetIndustry.value.trim() || null)
+    const session = await api.createConsultSession(targetIndustry.value.trim() || null, agentId.value)
     targetIndustry.value = ''
     router.push(`/consult/${session.id}`)
   } finally {
@@ -134,6 +150,19 @@ async function runGapCheck() {
       </el-collapse-item>
     </el-collapse>
 
+    <el-select
+      v-model="agentId"
+      clearable
+      :placeholder="t('ai.consultAgentDefault')"
+      class="consult-agent-select"
+    >
+      <el-option v-for="a in agents" :key="a.id" :label="agentName(a)" :value="a.id">
+        <span>{{ agentName(a) }}</span>
+        <span class="consult-agent-description">
+          {{ locale === 'ja' ? a.description_ja : a.description_en }}
+        </span>
+      </el-option>
+    </el-select>
     <el-input
       v-model="targetIndustry"
       :placeholder="t('ai.consultTargetIndustryPlaceholder')"
@@ -149,6 +178,9 @@ async function runGapCheck() {
           <router-link :to="`/consult/${s.id}`" class="consult-session-link">
             {{ s.title || t('ai.consultUntitled') }}
           </router-link>
+          <el-tag v-if="agentNameById(s.agent_id)" size="small" type="success" class="consult-session-industry">
+            {{ agentNameById(s.agent_id) }}
+          </el-tag>
           <el-tag v-if="s.target_industry" size="small" class="consult-session-industry">
             {{ s.target_industry }}
           </el-tag>
@@ -217,6 +249,18 @@ async function runGapCheck() {
   color: var(--ink-secondary);
   font-size: 0.85rem;
   margin-top: 0;
+}
+
+.consult-agent-select {
+  display: block;
+  margin-bottom: 0.5rem;
+  max-width: 320px;
+}
+
+.consult-agent-description {
+  margin-left: 12px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 
 .consult-custom-collapse {

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
-from app import llm
+from app import extensions, llm
 from app.career_context import build_consult_context
 from app.db import get_session
 from app.models import ConsultMessage, ConsultSession, Settings
@@ -22,6 +22,9 @@ class MessageIn(BaseModel):
 
 class ConsultSessionIn(BaseModel):
     target_industry: Optional[str] = None
+    # A `consult_agents` extension persona id (GET /api/extensions/agents);
+    # None = the built-in consultant.
+    agent_id: Optional[str] = None
 
 
 @router.get("/sessions")
@@ -35,7 +38,11 @@ def list_sessions(limit: int = 20, offset: int = 0, session: Session = Depends(g
 def create_session(
     payload: ConsultSessionIn = ConsultSessionIn(), session: Session = Depends(get_session)
 ) -> ConsultSession:
-    consult = ConsultSession(target_industry=payload.target_industry)
+    if payload.agent_id is not None:
+        disabled = extensions.parse_disabled(session.get(Settings, 1).disabled_extensions)
+        if payload.agent_id not in {a.id for a in extensions.list_agents(disabled)}:
+            raise HTTPException(status_code=400, detail="Unknown or disabled consult agent")
+    consult = ConsultSession(target_industry=payload.target_industry, agent_id=payload.agent_id)
     session.add(consult)
     session.commit()
     session.refresh(consult)
@@ -89,7 +96,15 @@ def send_message(session_id: str, payload: MessageIn, session: Session = Depends
     chat_messages = [{"role": m.role, "content": m.content} for m in history]
     context = build_consult_context(session)
     settings = session.get(Settings, 1)
-    reply_text = llm.career_consult_reply(chat_messages, context, payload.locale, settings, consult.target_industry)
+    agent = extensions.get_agent(consult.agent_id)
+    reply_text = llm.career_consult_reply(
+        chat_messages,
+        context,
+        payload.locale,
+        settings,
+        consult.target_industry,
+        persona=agent.prompt if agent else None,
+    )
 
     assistant_message = ConsultMessage(session_id=session_id, role="assistant", content=reply_text)
     session.add(assistant_message)

@@ -1,0 +1,6 @@
+id = "slack-socket"
+name = "Slack (Socket Mode)"
+kind = "python"
+entry = "plugin.py"
+description = "Records direct messages you send to a Slack app as activity log check-ins."
+required_env = ["SKILLGROWTH_SLACK_APP_TOKEN", "SKILLGROWTH_SLACK_USER_ID"]

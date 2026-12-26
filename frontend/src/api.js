@@ -147,11 +147,15 @@ export const api = {
 
   getConsultSessions: (limit = 20, offset = 0) =>
     request(`/consult/sessions?limit=${limit}&offset=${offset}`),
-  createConsultSession: (targetIndustry) =>
+  createConsultSession: (targetIndustry, agentId) =>
     request('/consult/sessions', {
       method: 'POST',
-      body: JSON.stringify({ target_industry: targetIndustry || null }),
+      body: JSON.stringify({ target_industry: targetIndustry || null, agent_id: agentId || null }),
     }),
+  getConsultAgents: () => request('/extensions/agents'),
+  getExtensions: () => request('/extensions'),
+  setExtensionEnabled: (id, enabled) =>
+    request(`/extensions/${id}`, { method: 'PUT', body: JSON.stringify({ enabled }) }),
   getConsultSession: (id) => request(`/consult/sessions/${id}`),
   deleteConsultSession: (id) => request(`/consult/sessions/${id}`, { method: 'DELETE' }),
   getConsultMessages: (sessionId) => request(`/consult/sessions/${sessionId}/messages`),

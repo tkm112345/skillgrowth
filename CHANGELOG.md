@@ -11,6 +11,21 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Added
 
+- Extensions: add-on folders under `extensions/` (plus an optional
+  `SKILLGROWTH_EXTENSIONS_DIR`) that extend the backend without editing
+  the app's code, listed on a new Settings → Extensions tab
+  (`GET /api/extensions`, `PUT /api/extensions/{id}`). Two kinds ship:
+  - Consult agent packs: Career Consult can now start a conversation with
+    an agent persona (`agent_id` on `POST /api/consult/sessions`,
+    `GET /api/extensions/agents`). The bundled pack adds a tech lead
+    mentor and a job change advisor; packs can be switched off from
+    Settings. Adds `ConsultSession.agent_id` and
+    `Settings.disabled_extensions`, migrated in place on existing installs.
+  - Slack (Socket Mode): with `SKILLGROWTH_SLACK_APP_TOKEN` and
+    `SKILLGROWTH_SLACK_USER_ID` set, direct messages you send to your
+    Slack app are saved as Quick update check-ins. Adds the `slack_sdk`
+    dependency.
+
 - Offline queue for the PWA: a check-in, new activity, or new bookmark
   submitted while the server is unreachable is saved on the device and
   sent automatically once it's reachable again, with a "N waiting to

@@ -93,6 +93,62 @@ constructor, which `mcp>=2.0` broke by making `description` keyword-only —
 with the 2.x API. Without this pin, `setup_mcp(app)` raises a `TypeError`
 at import time whenever the gate is enabled.
 
+## Extensions
+
+`app/extensions.py::load_extensions(app)` runs once at import time of
+`app/main.py` — after every `include_router` and before `setup_mcp(app)`
+and the SPA fallback, since a Python extension may add routes. It scans
+the bundled `extensions/` folder, then `$SKILLGROWTH_EXTENSIONS_DIR`; each
+subfolder with a `manifest.toml` (parsed with stdlib `tomllib`, no new
+dependency) is one extension, and a later one with the same `id` replaces
+an earlier one. Any exception while reading or setting up an extension is
+logged and that extension skipped — one bad add-on must not keep the app
+from starting.
+
+```mermaid
+flowchart LR
+  B[extensions/] --> L[load_extensions]
+  U[$SKILLGROWTH_EXTENSIONS_DIR] --> L
+  L -->|consult_agents| R[(in-memory agent registry)]
+  L -->|python| P["plugin.setup(app)"]
+  R --> C[consult.py: persona for career_consult_reply]
+  S[(Settings.disabled_extensions)] -->|checked per request| C
+  P --> K[Slack SocketModeClient thread] --> E[record_evidence_and_extract]
+```
+
+- **`consult_agents`** — data only. The loader keeps every agent in
+  memory regardless of the Settings toggle; `Settings.disabled_extensions`
+  is read per request instead (`GET /api/extensions/agents`,
+  `POST /api/consult/sessions` rejecting a disabled/unknown `agent_id`
+  with 400). Reading it per request rather than at startup means a toggle
+  takes effect with no restart, and keeps startup from touching the DB
+  (the test suite's `client` fixture points `get_session` at an in-memory
+  engine but not `app.db.engine`). `get_agent` resolves an id even when
+  its pack is disabled — disabling only hides it from new sessions.
+  `CONSULT_SYSTEM_PROMPT` was split so an agent replaces only
+  `__PERSONA__` (default `DEFAULT_CONSULT_PERSONA`); the career-data,
+  locale, industry and custom-instruction parts stay the app's own.
+- **`python`** — `entry` is loaded with `importlib.util` and its
+  `setup(app)` called. The extension gates itself on its own env vars
+  (declared as `required_env` in the manifest, only so
+  `GET /api/extensions` can report active/inactive) and registers its own
+  startup/shutdown handlers. Never toggleable from the UI: its secrets
+  live in the environment, not the DB.
+
+**Slack (`extensions/slack-socket`)** is the first exception to "no
+background workers" (see Stack above): slack_sdk's builtin
+`SocketModeClient` keeps a WebSocket open on its own threads, started on
+the app's startup event and closed on shutdown — still a single process,
+no extra service. The listener acks each envelope *before* calling
+`record_evidence_and_extract`, since skill extraction can take ~30s and
+Slack redelivers anything not acked within 3s. Redeliveries are still
+harmless: the entry id is `uuid5("slack:{team}:{channel}:{ts}")`, so the
+existing offline-queue idempotency in `record_evidence_and_extract`
+returns the first entry instead of filing a duplicate. Only `message.im`
+events from `SKILLGROWTH_SLACK_USER_ID` with no `subtype`/`bot_id` are
+recorded, as source type `checkin`, with `created_at` taken from the
+message's `ts`.
+
 ## Data model
 
 The activity log (the `EvidenceEntry` table — the name predates the
@@ -212,6 +268,7 @@ erDiagram
     string id
     text title "set from the first message"
     string target_industry "optional, set only at creation; specializes this session's advice"
+    string agent_id "optional consult_agents extension persona; unknown id = built-in persona"
     datetime created_at
     datetime updated_at
   }
@@ -270,6 +327,7 @@ erDiagram
     string llm_model
     string llm_vision_model
     string consult_custom_instructions "appended to CONSULT_SYSTEM_PROMPT for Career Consult only"
+    string disabled_extensions "comma-separated consult_agents extension ids switched off"
   }
   ExternalLink {
     string id

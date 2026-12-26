@@ -480,6 +480,7 @@ def import_backup(session: Session, data: dict, track: dict[str, list[str]] | No
         consult_session = ConsultSession(
             title=row.get("title", ""),
             target_industry=row.get("target_industry"),
+            agent_id=row.get("agent_id"),
             created_at=_dt(row.get("created_at")),
             updated_at=_dt(row.get("updated_at")),
         )

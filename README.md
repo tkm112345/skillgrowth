@@ -8,6 +8,8 @@
 [![Release](https://img.shields.io/github/v/release/tkm112345/skillgrowth?style=flat&label=Latest%20version)](https://github.com/tkm112345/skillgrowth/releases)
 [![License: MIT](https://img.shields.io/github/license/tkm112345/skillgrowth?style=flat)](LICENSE)
 
+[日本語](README.ja.md)
+
 </div>
 
 A self-hosted tool for your career and skill growth that grows together

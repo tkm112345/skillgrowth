@@ -11,6 +11,7 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Added
 
+- A Japanese README (`README.ja.md`), linked from the top of `README.md`.
 - Extensions: add-on folders under `extensions/` (plus an optional
   `SKILLGROWTH_EXTENSIONS_DIR`) that extend the backend without editing
   the app's code, listed on a new Settings → Extensions tab

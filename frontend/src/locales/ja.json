@@ -259,7 +259,11 @@
     "confirmDelete": "このスキルを削除しますか？（紐づくアクティビティは残ります）",
     "importCsv": "CSVインポート",
     "csvImportHint": "列: name, category（categoryは省略可）。既存スキルとは大文字小文字を区別せず照合され、重複登録されません。",
-    "csvImportSuccess": "{count}件のスキルを取り込みました"
+    "csvImportSuccess": "{count}件のスキルを取り込みました",
+    "projectsUsed": "使用したプロジェクト",
+    "projectsUsedPlaceholder": "プロジェクトを選択",
+    "projectsUsedHint": "経験年数は、ここで選択したプロジェクトの期間から計算されます。",
+    "projectPresent": "現在"
   },
   "timeline": {
     "title": "アクティビティ",
@@ -280,7 +284,13 @@
     "sourceEducation": "学歴",
     "sourceEmployment": "職歴",
     "sourceProject": "プロジェクト",
-    "sourceLearningActivity": "学習"
+    "sourceLearningActivity": "学習",
+    "confirmDeleteEntry": "このエントリを完全に削除しますか？元に戻せません。",
+    "deleteRefused": "このエントリは他の記録に属しています。その記録のページから削除してください。",
+    "changeDate": "日付を変更",
+    "changeDateTitle": "日付を変更",
+    "dateUpdated": "日付を更新しました",
+    "deleted": "削除しました"
   },
   "certifications": {
     "title": "資格一覧",

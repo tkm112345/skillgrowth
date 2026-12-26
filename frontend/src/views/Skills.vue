@@ -18,6 +18,11 @@ const editingSkillId = ref(null)
 const csvDialog = ref(false)
 const csvFile = ref(null)
 const importingCsv = ref(false)
+const projects = ref([])
+const selectedProjectIds = ref([])
+// Only write project links back once they've actually been loaded, so a
+// failed load can't silently wipe the skill's existing links on save.
+const projectLinksLoaded = ref(false)
 
 const proficiencyTexts = computed(() => tm('skills.proficiencyLevels'))
 
@@ -82,10 +87,27 @@ function openAddDialog() {
   dialog.value = true
 }
 
-function openEditDialog(row) {
+function formatProjectLabel(project) {
+  const start = project.start_date || '?'
+  const end = project.end_date || t('skills.projectPresent')
+  return `${project.title} (${start} – ${end})`
+}
+
+async function openEditDialog(row) {
   editingSkillId.value = row.id
   Object.assign(form, { name: row.name, category: row.category, proficiency: row.proficiency || 0 })
+  selectedProjectIds.value = []
+  projectLinksLoaded.value = false
   dialog.value = true
+  try {
+    const [projectList, linked] = await Promise.all([api.getProjects(), api.getSkillProjects(row.id)])
+    // A project restored from a backup without its evidence can't carry a link.
+    projects.value = projectList.filter((p) => p.evidence_id)
+    selectedProjectIds.value = linked.project_ids
+    projectLinksLoaded.value = true
+  } catch (e) {
+    ElMessage.error(t('common.loadError'))
+  }
 }
 
 function clearProficiency() {
@@ -98,6 +120,9 @@ async function submit() {
   try {
     if (editingSkillId.value) {
       await api.updateSkill(editingSkillId.value, form.name, form.category, proficiency)
+      if (projectLinksLoaded.value) {
+        await api.setSkillProjects(editingSkillId.value, selectedProjectIds.value)
+      }
       ElMessage.success(t('skills.updated'))
     } else {
       await api.addSkill(form.name, form.category, proficiency)
@@ -224,6 +249,18 @@ async function submitCsvImport() {
           {{ t('skills.clearProficiency') }}
         </el-button>
       </el-form-item>
+      <el-form-item v-if="editingSkillId" :label="t('skills.projectsUsed')">
+        <el-select
+          v-model="selectedProjectIds"
+          multiple
+          filterable
+          :placeholder="t('skills.projectsUsedPlaceholder')"
+          style="width: 100%"
+        >
+          <el-option v-for="p in projects" :key="p.id" :label="formatProjectLabel(p)" :value="p.id" />
+        </el-select>
+        <p class="dialog-hint project-hint">{{ t('skills.projectsUsedHint') }}</p>
+      </el-form-item>
     </el-form>
     <template #footer>
       <el-button type="primary" @click="submit">{{ editingSkillId ? t('common.save') : t('common.add') }}</el-button>
@@ -264,6 +301,11 @@ async function submitCsvImport() {
   color: var(--ink-secondary);
   font-size: 0.85rem;
   margin-top: 0;
+}
+
+.project-hint {
+  margin: 0.25rem 0 0;
+  line-height: 1.4;
 }
 
 .sample-tag {

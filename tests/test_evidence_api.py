@@ -224,3 +224,115 @@ def test_captured_at_is_kept_and_future_times_are_clamped(client):
 def test_text_evidence_rejects_non_uuid_client_id(client):
     resp = client.post("/api/evidence/text", json={"source_type": "checkin", "text": "x", "id": "not-a-uuid"})
     assert resp.status_code == 422
+
+
+def _checkin(client, text="Wrote a Kafka consumer"):
+    return client.post("/api/evidence/text", json={"source_type": "checkin", "text": text}).json()["evidence"]
+
+
+def test_delete_standalone_entry_removes_it_and_its_skill_links(client, session):
+    from sqlmodel import select
+
+    from app.models import Skill, SkillLink
+
+    entry = _checkin(client)
+    skill = Skill(name="Kafka")
+    session.add(skill)
+    session.commit()
+    session.add(SkillLink(evidence_id=entry["id"], skill_id=skill.id, mention_text="Kafka"))
+    session.commit()
+
+    resp = client.delete(f"/api/evidence/{entry['id']}")
+
+    assert resp.status_code == 200
+    assert client.get("/api/evidence").json() == []
+    session.expire_all()
+    assert session.exec(select(SkillLink)).all() == []
+
+
+def test_delete_entry_owned_by_a_profile_row_is_refused(client):
+    client.post("/api/profile/projects", json={"title": "Inventory system"})
+    entry = client.get("/api/evidence").json()[0]
+
+    resp = client.delete(f"/api/evidence/{entry['id']}")
+
+    assert resp.status_code == 409
+    assert len(client.get("/api/evidence").json()) == 1
+    assert len(client.get("/api/profile/projects").json()) == 1
+
+
+def test_delete_removes_upload_only_inside_upload_dir(client, session, tmp_path, monkeypatch):
+    import app.routers.evidence as evidence_router
+
+    uploads = tmp_path / "uploads"
+    uploads.mkdir()
+    monkeypatch.setattr(evidence_router, "UPLOAD_DIR", uploads)
+    inside = uploads / "cert.png"
+    outside = tmp_path / "keep.png"
+    inside.write_bytes(b"x")
+    outside.write_bytes(b"x")
+    for path in (inside, outside):
+        session.add(EvidenceEntry(source_type="certification", raw_input=path.name, file_path=str(path)))
+    session.commit()
+
+    for entry in client.get("/api/evidence").json():
+        assert client.delete(f"/api/evidence/{entry['id']}").status_code == 200
+
+    assert not inside.exists()
+    assert outside.exists()
+
+
+def test_delete_missing_entry_is_404(client):
+    assert client.delete("/api/evidence/does-not-exist").status_code == 404
+
+
+def test_update_entry_date_moves_it_to_that_month(client):
+    entry = _checkin(client)
+
+    resp = client.patch(f"/api/evidence/{entry['id']}", json={"created_at": "2022-04-01T09:00:00Z"})
+
+    assert resp.status_code == 200
+    assert resp.json()["created_at"].startswith("2022-04-01T09:00:00")
+    assert [(m["year"], m["month"]) for m in client.get("/api/evidence/months").json()] == [(2022, 4)]
+
+
+def test_update_entry_date_clamps_future_to_now(client):
+    entry = _checkin(client)
+
+    resp = client.patch(f"/api/evidence/{entry['id']}", json={"created_at": "2999-01-01T00:00:00Z"})
+
+    assert resp.status_code == 200
+    assert resp.json()["created_at"] <= datetime.now(timezone.utc).isoformat()
+
+
+def test_update_missing_entry_date_is_404(client):
+    assert client.patch("/api/evidence/nope", json={"created_at": "2022-04-01T00:00:00Z"}).status_code == 404
+
+
+def test_entry_left_by_a_deleted_project_becomes_deletable(client):
+    project = client.post("/api/profile/projects", json={"title": "Inventory system"}).json()["project"]
+    assert client.get("/api/evidence").json()[0]["deletable"] is False
+
+    client.delete(f"/api/profile/projects/{project['id']}")
+    entry = client.get("/api/evidence").json()[0]
+
+    assert entry["deletable"] is True
+    assert client.delete(f"/api/evidence/{entry['id']}").status_code == 200
+
+
+def test_delete_keeps_upload_still_used_by_another_entry(client, session, tmp_path, monkeypatch):
+    import app.routers.evidence as evidence_router
+
+    monkeypatch.setattr(evidence_router, "UPLOAD_DIR", tmp_path)
+    shared = tmp_path / "cert.png"
+    shared.write_bytes(b"x")
+    first = EvidenceEntry(source_type="certification", raw_input="a", file_path=str(shared))
+    second = EvidenceEntry(source_type="certification", raw_input="b", file_path=str(shared))
+    session.add(first)
+    session.add(second)
+    session.commit()
+
+    client.delete(f"/api/evidence/{first.id}")
+    assert shared.exists()
+    client.delete(f"/api/evidence/{second.id}")
+    assert not shared.exists()

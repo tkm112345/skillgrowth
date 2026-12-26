@@ -1484,6 +1484,33 @@ which feed rows are deletable by fetching `GET /api/learning` alongside
 `LearningActivity.id` client-side — no new endpoint was needed for this
 either.
 
+**Explicit deletion is the one exception to append-only.** `DELETE
+/api/evidence/{id}` removes a standalone entry for good — a quick update, a
+certificate image (its file under `UPLOAD_DIR` too, never a path outside
+it), or the plain-text entry a deleted `LearningActivity` leaves behind —
+together with its `SkillLink`s. It returns 409 for an entry that an
+`Education`/`Employment`/`Project`/`LearningActivity` row points at
+(`OWNER_MODELS` in `app/routers/evidence.py`), since that row would be left
+dangling; those are deleted from their own page as before, and
+`DELETE /api/learning/{id}` stays evidence-preserving. `GET /api/evidence`
+marks each entry `deletable` (no owner row right now — so the text a
+deleted project/employment/education row leaves behind qualifies too), and
+the feed shows the button only for those, always behind a confirmation —
+the log never loses an entry without the user asking for that entry by
+name. An upload file is kept while another entry still points at it (a
+restored backup can leave two entries on one file).
+
+`PATCH /api/evidence/{id}` (`{"created_at": ...}`) moves an entry in time,
+the same correction `captured_at` makes for offline submissions: the feed
+groups by `created_at`, so an entry written days after the fact can be put
+where it happened. `services.clamp_to_now()` caps it at the present.
+
+`GET`/`PUT /api/skills/{id}/projects` read and replace which projects a skill
+is linked to — the links `services.skill_experience_years()` computes years
+from. `PUT` only adds/removes links on *project* evidence (made like
+`POST /api/resume-import/link-skill`: on `Project.evidence_id`); links from
+quick updates, employments or certifications are untouched.
+
 ## Offline queue (PWA submissions made without a connection)
 
 Three create forms — the Dashboard check-in (`POST /api/evidence/text`),

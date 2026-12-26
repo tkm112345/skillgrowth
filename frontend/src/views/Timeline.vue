@@ -23,6 +23,11 @@ const monthBuckets = ref([])
 const certificationsOnly = ref(false)
 const highlightId = ref(route.query.highlight || null)
 
+const dateDialogVisible = ref(false)
+const dateDialogEntryId = ref(null)
+const dateDialogValue = ref(null)
+const savingDate = ref(false)
+
 const submitting = ref(false)
 const form = reactive({ activity_type: '', title: '', activity_date: '', notes: '' })
 const certFile = ref(null)
@@ -263,6 +268,46 @@ async function removeLearning(learningActivityId) {
   }
 }
 
+// Entries mirrored from education/employment/project rows are owned by
+// those rows, and ones with a learning activity go through removeLearning.
+function canDeleteEntry(entry) {
+  // deletable comes from the API: false while an education/employment/
+  // project/learning row still owns the entry.
+  return !learningByEvidenceId.value[entry.id] && entry.deletable
+}
+
+async function removeEntry(entry) {
+  await ElMessageBox.confirm(t('timeline.confirmDeleteEntry'), t('profile.confirm'))
+  try {
+    await api.deleteEvidence(entry.id)
+    ElMessage.success(t('timeline.deleted'))
+    await Promise.all([reload(), loadMonths()])
+  } catch (e) {
+    ElMessage.error(e.status === 409 ? t('timeline.deleteRefused') : t('common.deleteError'))
+  }
+}
+
+function openDateDialog(entry) {
+  dateDialogEntryId.value = entry.id
+  dateDialogValue.value = new Date(entry.created_at)
+  dateDialogVisible.value = true
+}
+
+async function saveEntryDate() {
+  if (!dateDialogValue.value) return
+  savingDate.value = true
+  try {
+    await api.updateEvidenceDate(dateDialogEntryId.value, new Date(dateDialogValue.value).toISOString())
+    dateDialogVisible.value = false
+    ElMessage.success(t('timeline.dateUpdated'))
+    await Promise.all([reload(), loadMonths()])
+  } catch (e) {
+    ElMessage.error(t('common.saveError'))
+  } finally {
+    savingDate.value = false
+  }
+}
+
 async function toggleLearningResumeInclusion(learningActivity) {
   const next = !learningActivity.include_in_resume
   learningActivity.include_in_resume = next
@@ -407,15 +452,23 @@ const monthGroups = computed(() => {
                 <el-tag size="small" :style="tagStyle(entry.source_type)" plain>{{ sourceLabel(entry.source_type) }}</el-tag>
                 <el-tag v-if="entry.is_sample" size="small" type="info" plain>{{ t('common.sampleBadge') }}</el-tag>
               </div>
-              <el-button
-                v-if="learningByEvidenceId[entry.id]"
-                size="small"
-                text
-                type="danger"
-                @click="removeLearning(learningByEvidenceId[entry.id].id)"
-              >
-                {{ t('common.delete') }}
-              </el-button>
+              <div class="entry-header-actions">
+                <el-button size="small" text @click="openDateDialog(entry)">
+                  {{ t('timeline.changeDate') }}
+                </el-button>
+                <el-button
+                  v-if="learningByEvidenceId[entry.id]"
+                  size="small"
+                  text
+                  type="danger"
+                  @click="removeLearning(learningByEvidenceId[entry.id].id)"
+                >
+                  {{ t('common.delete') }}
+                </el-button>
+                <el-button v-else-if="canDeleteEntry(entry)" size="small" text type="danger" @click="removeEntry(entry)">
+                  {{ t('common.delete') }}
+                </el-button>
+              </div>
             </div>
             <p>{{ entry.raw_input || t('timeline.image') }}</p>
             <p v-if="learningByEvidenceId[entry.id]?.activity_date" class="entry-activity-date">
@@ -443,6 +496,14 @@ const monthGroups = computed(() => {
   </el-button>
 
   <el-empty v-if="!loading && displayedEntries.length === 0" :description="t('timeline.noEntries')" />
+
+  <el-dialog v-model="dateDialogVisible" :title="t('timeline.changeDateTitle')" width="min(420px, 92vw)">
+    <el-date-picker v-model="dateDialogValue" type="datetime" :clearable="false" style="width: 100%" />
+    <template #footer>
+      <el-button @click="dateDialogVisible = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="savingDate" @click="saveEntryDate">{{ t('common.save') }}</el-button>
+    </template>
+  </el-dialog>
 
   <el-dialog v-model="manageTypesVisible" :title="t('learning.manageTypes')" width="min(420px, 92vw)">
     <div v-for="type in activityTypes" :key="type.id" class="type-row-group">
@@ -584,6 +645,11 @@ const monthGroups = computed(() => {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 0.25rem;
+}
+
+.entry-header-actions {
+  display: flex;
+  align-items: center;
 }
 
 .entry-header-tags {

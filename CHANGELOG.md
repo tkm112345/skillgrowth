@@ -11,6 +11,16 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Added
 
+- Skills: the edit dialog has a **Projects used** picker, so the projects a
+  skill's experience years are computed from can be fixed after the fact
+  (`GET`/`PUT /api/skills/{id}/projects`).
+- Activity: **Delete entry** removes a standalone feed entry (a quick update,
+  a certificate image, or the text left after deleting an activity) for
+  good, after a confirmation — the one explicit exception to the
+  append-only log (`DELETE /api/evidence/{id}`). Previously such an entry
+  could never be removed from the UI.
+- Activity: **Change date** moves an entry to when it actually happened
+  (`PATCH /api/evidence/{id}`).
 - A Japanese README (`README.ja.md`), linked from the top of `README.md`.
 - Extensions: add-on folders under `extensions/` (plus an optional
   `SKILLGROWTH_EXTENSIONS_DIR`) that extend the backend without editing

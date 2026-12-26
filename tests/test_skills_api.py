@@ -1,5 +1,7 @@
 from datetime import date, datetime, timezone
 
+from sqlmodel import select
+
 from app.models import EvidenceEntry, Project, Skill, SkillLink
 
 
@@ -208,3 +210,43 @@ def test_list_skills_includes_experience_years(client, session):
 
     assert round(by_name["Python"]["experience_years"], 1) == 2.0
     assert by_name["Go"]["experience_years"] is None
+
+
+def _project(client, title, start, end):
+    return client.post("/api/profile/projects", json={"title": title, "start_date": start, "end_date": end}).json()[
+        "project"
+    ]
+
+
+def test_set_skill_projects_adds_and_removes_only_project_links(client, session):
+    skill = client.post("/api/skills", json={"name": "Docker", "category": "ミドルウェア"}).json()
+    a = _project(client, "A", "2020-04-01", "2021-04-01")
+    b = _project(client, "B", "2022-04-01", "2023-04-01")
+    checkin = client.post("/api/evidence/text", json={"source_type": "checkin", "text": "docker"}).json()["evidence"]
+    session.add(SkillLink(evidence_id=checkin["id"], skill_id=skill["id"], mention_text="docker"))
+    session.commit()
+    client.put(f"/api/skills/{skill['id']}/projects", json={"project_ids": [a["id"]]})
+
+    resp = client.put(f"/api/skills/{skill['id']}/projects", json={"project_ids": [b["id"]]})
+
+    assert resp.status_code == 200
+    assert resp.json() == {"project_ids": [b["id"]]}
+    assert client.get(f"/api/skills/{skill['id']}/projects").json() == {"project_ids": [b["id"]]}
+    session.expire_all()
+    evidence_ids = {link.evidence_id for link in session.exec(select(SkillLink)).all()}
+    assert checkin["id"] in evidence_ids  # the quick-update link is untouched
+    listed = next(s for s in client.get("/api/skills").json() if s["id"] == skill["id"])
+    assert round(listed["experience_years"]) == 1
+
+
+def test_set_skill_projects_rejects_unknown_project(client):
+    skill = client.post("/api/skills", json={"name": "Docker", "category": "x"}).json()
+
+    resp = client.put(f"/api/skills/{skill['id']}/projects", json={"project_ids": ["nope"]})
+
+    assert resp.status_code == 400
+
+
+def test_skill_projects_for_missing_skill_is_404(client):
+    assert client.get("/api/skills/nope/projects").status_code == 404
+    assert client.put("/api/skills/nope/projects", json={"project_ids": []}).status_code == 404

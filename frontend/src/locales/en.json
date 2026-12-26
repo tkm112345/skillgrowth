@@ -259,7 +259,11 @@
     "confirmDelete": "Delete this skill? (linked evidence is kept)",
     "importCsv": "Import CSV",
     "csvImportHint": "Columns: name, category (category is optional). Existing skills are matched case-insensitively and not duplicated.",
-    "csvImportSuccess": "Imported {count} skill(s)"
+    "csvImportSuccess": "Imported {count} skill(s)",
+    "projectsUsed": "Projects used",
+    "projectsUsedPlaceholder": "Select projects",
+    "projectsUsedHint": "Experience years are computed from the periods of the projects selected here.",
+    "projectPresent": "present"
   },
   "timeline": {
     "title": "Activity",
@@ -280,7 +284,13 @@
     "sourceEducation": "Education",
     "sourceEmployment": "Work history",
     "sourceProject": "Project",
-    "sourceLearningActivity": "Learning"
+    "sourceLearningActivity": "Learning",
+    "confirmDeleteEntry": "Permanently delete this entry? This can't be undone.",
+    "deleteRefused": "This entry belongs to another record. Delete it from that record's page.",
+    "changeDate": "Change date",
+    "changeDateTitle": "Change date",
+    "dateUpdated": "Date updated",
+    "deleted": "Deleted"
   },
   "certifications": {
     "title": "Certifications",

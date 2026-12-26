@@ -109,3 +109,15 @@ def test_certification_imported_with_past_captured_at_is_filed_under_that_month(
     months = {(m["year"], m["month"]): m["count"] for m in client.get("/api/evidence/months").json()}
     assert months.pop((2022, 1)) == 1
     assert list(months.values()) == [1]
+
+
+def test_deleted_learning_activity_leaves_a_feed_entry_that_can_then_be_deleted(client):
+    # Deleting the activity keeps its feed entry (the log is append-only);
+    # the entry is then a standalone one the user can delete explicitly.
+    created = client.post("/api/learning", json={"activity_type": "certification", "title": "AWS SAA"}).json()
+    client.delete(f"/api/learning/{created['activity']['id']}")
+    entries = client.get("/api/evidence").json()
+    assert len(entries) == 1
+
+    assert client.delete(f"/api/evidence/{entries[0]['id']}").status_code == 200
+    assert client.get("/api/evidence").json() == []

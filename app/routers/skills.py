@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session, func, select
 
 from app.db import get_session
-from app.models import Skill, SkillLink
+from app.models import Project, Skill, SkillLink
 from app.routers.backup import sample_record_ids
 from app.services import skill_experience_years, upsert_skill
 
@@ -132,6 +132,56 @@ def delete_skill(skill_id: str, session: Session = Depends(get_session)):
         session.delete(skill)
         session.commit()
     return {"ok": True}
+
+
+class SkillProjectsIn(BaseModel):
+    project_ids: list[str]
+
+
+def _linked_project_ids(session: Session, skill_id: str) -> list[str]:
+    return list(
+        session.exec(
+            select(Project.id)
+            .join(SkillLink, SkillLink.evidence_id == Project.evidence_id)
+            .where(SkillLink.skill_id == skill_id)
+            .distinct()
+        ).all()
+    )
+
+
+@router.get("/{skill_id}/projects")
+def list_skill_projects(skill_id: str, session: Session = Depends(get_session)) -> dict:
+    if session.get(Skill, skill_id) is None:
+        raise HTTPException(status_code=404, detail="Skill not found")
+    return {"project_ids": _linked_project_ids(session, skill_id)}
+
+
+@router.put("/{skill_id}/projects")
+def set_skill_projects(skill_id: str, payload: SkillProjectsIn, session: Session = Depends(get_session)) -> dict:
+    """Replaces which projects a skill is linked to — the links experience
+    years are computed from. Links on other evidence (quick updates,
+    employment, certifications) are left alone. A link is made the same way
+    POST /api/resume-import/link-skill makes one: on the project's own
+    evidence_id."""
+    skill = session.get(Skill, skill_id)
+    if skill is None:
+        raise HTTPException(status_code=404, detail="Skill not found")
+    wanted = {}
+    for project_id in payload.project_ids:
+        project = session.get(Project, project_id)
+        if project is None or project.evidence_id is None:
+            raise HTTPException(status_code=400, detail=f"Unknown project: {project_id}")
+        wanted[project.evidence_id] = project
+
+    project_evidence_ids = set(session.exec(select(Project.evidence_id).where(Project.evidence_id.is_not(None))).all())
+    for link in session.exec(select(SkillLink).where(SkillLink.skill_id == skill_id)).all():
+        if link.evidence_id in project_evidence_ids and link.evidence_id not in wanted:
+            session.delete(link)
+        wanted.pop(link.evidence_id, None)
+    for evidence_id in wanted:
+        session.add(SkillLink(evidence_id=evidence_id, skill_id=skill_id, mention_text=skill.name))
+    session.commit()
+    return {"project_ids": _linked_project_ids(session, skill_id)}
 
 
 class SkillActionMonthCount(BaseModel):

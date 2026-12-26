@@ -10,7 +10,7 @@ from sqlmodel import Session, func, select
 
 from app import llm, services
 from app.db import UPLOAD_DIR, get_session
-from app.models import EvidenceEntry, Settings, Skill
+from app.models import Education, Employment, EvidenceEntry, LearningActivity, Project, Settings, Skill, SkillLink
 from app.routers.backup import sample_record_ids
 
 router = APIRouter(prefix="/api/evidence", tags=["evidence"])
@@ -51,10 +51,27 @@ class EvidenceResult(BaseModel):
     linked_skills: list[Skill]
 
 
+class EvidenceDateIn(BaseModel):
+    created_at: datetime
+
+
 class EvidenceMonthCount(BaseModel):
     year: int
     month: int
     count: int
+
+
+# Rows whose free text *is* an evidence entry. Deleting the entry under one
+# of them would leave the row pointing at nothing, so those are deleted from
+# their own page (which owns the entry), not from the Activity feed.
+OWNER_MODELS = (Education, Employment, Project, LearningActivity)
+
+
+def _owned_evidence_ids(session: Session, evidence_ids: list[str]) -> set[str]:
+    owned: set[str] = set()
+    for model in OWNER_MODELS:
+        owned.update(session.exec(select(model.evidence_id).where(model.evidence_id.in_(evidence_ids))).all())
+    return owned
 
 
 @router.get("")
@@ -76,7 +93,14 @@ def list_evidence(
         query = query.where(EvidenceEntry.created_at >= start, EvidenceEntry.created_at < end)
     rows = session.exec(query.order_by(EvidenceEntry.created_at.desc()).offset(offset).limit(limit)).all()
     sample_ids = sample_record_ids(session, "evidence")
-    return [{**row.model_dump(mode="json"), "is_sample": row.id in sample_ids} for row in rows]
+    # deletable: no row owns the entry any more (or never did), so the feed
+    # can offer explicit deletion — including the text a deleted
+    # project/employment/education row leaves behind.
+    owned = _owned_evidence_ids(session, [row.id for row in rows])
+    return [
+        {**row.model_dump(mode="json"), "is_sample": row.id in sample_ids, "deletable": row.id not in owned}
+        for row in rows
+    ]
 
 
 @router.get("/months")
@@ -137,3 +161,44 @@ def add_image_evidence(
     linked = services.apply_matches(session, entry.id, matches)
 
     return EvidenceResult(evidence=entry, linked_skills=linked)
+
+
+@router.delete("/{evidence_id}")
+def delete_evidence(evidence_id: str, session: Session = Depends(get_session)) -> dict:
+    entry = session.get(EvidenceEntry, evidence_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Evidence not found")
+    if _owned_evidence_ids(session, [evidence_id]):
+        raise HTTPException(status_code=409, detail="This entry belongs to another record; delete it from that page")
+    for link in session.exec(select(SkillLink).where(SkillLink.evidence_id == evidence_id)).all():
+        session.delete(link)
+    if entry.file_path:
+        path = Path(entry.file_path).resolve()
+        # file_path is only ever written by this app, but never unlink
+        # anything outside the uploads directory on the strength of a DB value.
+        # A restored backup can leave two entries on one file, so keep it
+        # while another entry still uses it.
+        shared = session.exec(
+            select(EvidenceEntry.id).where(EvidenceEntry.file_path == entry.file_path, EvidenceEntry.id != entry.id)
+        ).first()
+        if shared is None and path.is_relative_to(UPLOAD_DIR.resolve()) and path.is_file():
+            path.unlink()
+    session.delete(entry)
+    session.commit()
+    return {"ok": True}
+
+
+@router.patch("/{evidence_id}")
+def update_evidence_date(
+    evidence_id: str, payload: EvidenceDateIn, session: Session = Depends(get_session)
+) -> EvidenceEntry:
+    """Moves an entry to another point in the Activity feed, which groups by
+    created_at. Future times are clamped to now, as for captured_at."""
+    entry = session.get(EvidenceEntry, evidence_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Evidence not found")
+    entry.created_at = services.clamp_to_now(payload.created_at)
+    session.add(entry)
+    session.commit()
+    session.refresh(entry)
+    return entry

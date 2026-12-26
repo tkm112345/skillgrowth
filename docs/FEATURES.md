@@ -200,7 +200,9 @@ a blog post, anything worth not losing track of.
   the first-seen date (that's when the skill was recorded in the app).
   Blank for a skill with no dated project/employment link. The same
   figure appears next to the skill in a generated resume's "Skills"
-  section, e.g. `Python (6 yrs)`.
+  section, e.g. `Python (6 yrs)`. To fix the figure, edit the skill and
+  pick the **Projects used** — the projects whose periods it's computed
+  from (links from quick updates and employments are left as they are).
 - Sample-data skills (see Settings' "Try it with sample data" below) are
   marked with a small "Sample" tag next to the skill name, so it's clear
   which rows came from the bundled sample data versus your own, even
@@ -253,6 +255,16 @@ Log page, and a read-only feed that already showed the same entries):
   stays in the feed as plain text, since the underlying activity log is
   append-only by design (the same as Education/Employment/Project
   deletions elsewhere in the app).
+- **Delete entry** — the one exception to append-only: a standalone entry
+  (a quick update, a certificate image, or the plain-text entry an
+  activity leaves behind after Delete above) can be removed for good when
+  you explicitly ask, after a confirmation. While an
+  Education/Employment/Project row still uses an entry, it isn't offered
+  this — delete the row from its own page first; the text the row leaves
+  behind can then be deleted here.
+- **Change date** — moves an entry to when it actually happened (e.g. a
+  quick update written days later), which also moves it to that month's
+  heading. A future time is clamped to now.
 - **Certifications only** — a checkbox above the feed that filters it down
   to certification-type entries, sorted by their recorded date (newest
   first) instead of the feed's usual upload-time grouping; it filters

@@ -66,6 +66,9 @@ export const api = {
   },
   getSkillActionCounts: () => request('/skills/action-counts'),
   getSkill: (id) => request(`/skills/${id}`),
+  getSkillProjects: (id) => request(`/skills/${id}/projects`),
+  setSkillProjects: (id, projectIds) =>
+    request(`/skills/${id}/projects`, { method: 'PUT', body: JSON.stringify({ project_ids: projectIds }) }),
 
   getEvidence: (limit = 50, offset = 0, year = null, month = null) => {
     const params = new URLSearchParams({ limit, offset })
@@ -74,6 +77,9 @@ export const api = {
     return request(`/evidence?${params.toString()}`)
   },
   getEvidenceMonths: () => request('/evidence/months'),
+  deleteEvidence: (id) => request(`/evidence/${id}`, { method: 'DELETE' }),
+  updateEvidenceDate: (id, createdAt) =>
+    request(`/evidence/${id}`, { method: 'PATCH', body: JSON.stringify({ created_at: createdAt }) }),
   addTextEvidence: (sourceType, text, extra = {}) =>
     request('/evidence/text', {
       method: 'POST',

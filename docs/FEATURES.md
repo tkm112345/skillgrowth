@@ -141,6 +141,9 @@ of typing years of history in by hand.
 - Registering creates entries through the same Profile/Certifications/
   Self-PR forms would, so the same rules apply as if you'd typed it in
   yourself.
+- A certification with a date is filed in the Activity log under that
+  date's month, not the month you imported it; one without a date goes
+  under the import month.
 - Skills the LLM could match to a specific project can be registered
   linked to that project (so they show up on the Skills page and in the
   Skill Network). A skill it couldn't tie to any project is shown as a

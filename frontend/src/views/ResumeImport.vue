@@ -161,6 +161,10 @@ async function register() {
         title: c.title,
         activity_date: c.activity_date || null,
         notes: '',
+        // The Activity log groups entries by when they were recorded, so
+        // without this a certification earned years ago would be filed
+        // under the month it was imported.
+        captured_at: c.activity_date ? `${c.activity_date}T00:00:00Z` : null,
       })
       c._status = 'done'
       successCount++

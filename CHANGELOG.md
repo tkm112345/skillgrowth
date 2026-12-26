@@ -67,6 +67,10 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Fixed
 
+- Certifications registered from Resume Import showed up in the Activity
+  log under the month they were imported rather than the month on the
+  certification. They are now filed under their own date (undated ones
+  still go under the import month).
 - Removing sample data (Settings → Backup) left behind skill links from
   your own entries to the deleted sample skills (e.g. a quick update that
   mentioned "Python" while the sample was loaded), pointing at skills that

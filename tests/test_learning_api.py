@@ -84,3 +84,28 @@ def test_resending_same_client_id_creates_one_activity_and_one_feed_entry(client
     evidence = client.get("/api/evidence").json()
     assert len(evidence) == 1
     assert evidence[0]["created_at"].startswith("2026-12-20T09:30:00")
+
+
+def test_certification_imported_with_past_captured_at_is_filed_under_that_month(client):
+    # The payload ResumeImport.vue sends: captured_at mirrors activity_date
+    # so the Activity log doesn't file an old certification under the
+    # month it was imported. A null captured_at (date unknown) falls back
+    # to now.
+    client.post(
+        "/api/learning",
+        json={
+            "activity_type": "certification",
+            "title": "Old cert",
+            "activity_date": "2022-01-01",
+            "notes": "",
+            "captured_at": "2022-01-01T00:00:00Z",
+        },
+    )
+    client.post(
+        "/api/learning",
+        json={"activity_type": "certification", "title": "Undated cert", "activity_date": None, "captured_at": None},
+    )
+
+    months = {(m["year"], m["month"]): m["count"] for m in client.get("/api/evidence/months").json()}
+    assert months.pop((2022, 1)) == 1
+    assert list(months.values()) == [1]

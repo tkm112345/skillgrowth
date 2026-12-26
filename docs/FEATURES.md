@@ -558,7 +558,9 @@ enough to be hard to scan.
   anything in first — including generating a resume, since that no longer
   needs one. A matching **reset** button removes exactly what
   sample-loading added (tracked by id across every load, however many
-  times you've run it) — anything you've entered yourself is left alone.
+  times you've run it) — anything you've entered yourself is left alone,
+  except links from your own entries to a sample skill, which go with
+  that skill rather than pointing at nothing.
   Only the AI Career Support page's three features still need a working LLM
   connection.
 - **Reset all data** — unlike the sample-data reset above, this wipes

@@ -747,7 +747,10 @@ tables has a real id column that fits this shape). The
 router persists these as `SampleDataRecord` rows. `POST
 /api/backup/reset-sample` reads all `SampleDataRecord` rows, deletes
 exactly those ids from each real table (children before the rows they
-reference — see `RESET_TABLE_ORDER` in `app/routers/backup.py`), blanks
+reference — see `RESET_TABLE_ORDER` in `app/routers/backup.py`) plus
+any untracked `SkillLink` pointing at a deleted sample skill or sample
+evidence (a user's own row can reuse the sample "Python" skill, and that
+link would otherwise dangle — SQLite foreign keys aren't enforced), blanks
 the `description` of any tracked `CareerGoal` horizon and the `content` of
 `CareerVision`/`PersonalValues` if tracked, then deletes the
 `SampleDataRecord` rows

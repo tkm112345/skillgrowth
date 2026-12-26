@@ -67,6 +67,10 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Fixed
 
+- Removing sample data (Settings → Backup) left behind skill links from
+  your own entries to the deleted sample skills (e.g. a quick update that
+  mentioned "Python" while the sample was loaded), pointing at skills that
+  no longer exist. They are now removed along with the sample data.
 - With the optional Basic Auth gate enabled, entering a username or
   password containing non-ASCII characters (e.g. typed with a Japanese
   IME still on) crashed the request with a 500 Internal Server Error

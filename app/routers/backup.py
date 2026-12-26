@@ -229,6 +229,20 @@ def reset_sample_data(session: Session = Depends(get_session)) -> dict:
     for r in records:
         ids_by_table.setdefault(r.table_name, set()).add(r.record_id)
 
+    # A user's own row can link to a sample skill or sample evidence (e.g.
+    # a quick update mentioning "Python" reuses the sample "Python" skill).
+    # Those links aren't SampleDataRecord rows, but they'd dangle once the
+    # sample skill/evidence is gone, so remove them with the sample ones —
+    # the same way DELETE /api/skills/{id} removes a skill's links.
+    sample_skill_ids = ids_by_table.get("skill", set())
+    sample_evidence_ids = ids_by_table.get("evidence", set())
+    dangling = session.exec(
+        select(SkillLink.id).where(
+            SkillLink.skill_id.in_(sample_skill_ids) | SkillLink.evidence_id.in_(sample_evidence_ids)
+        )
+    ).all()
+    ids_by_table.setdefault("skill_link", set()).update(dangling)
+
     counts: dict[str, int] = {}
     for table_name, model in RESET_TABLE_ORDER:
         ids = ids_by_table.get(table_name, set())

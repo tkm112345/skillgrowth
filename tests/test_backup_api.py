@@ -1,3 +1,8 @@
+from sqlmodel import Session, select
+
+from app.models import EvidenceEntry, Skill, SkillLink
+
+
 def test_export_backup_returns_all_sections_when_empty(client):
     resp = client.get("/api/backup/export")
     assert resp.status_code == 200
@@ -357,6 +362,39 @@ def test_reset_sample_removes_only_sample_rows(client):
 
     goals = {g["horizon"]: g["description"] for g in client.get("/api/goals").json()}
     assert all(desc == "" for desc in goals.values())
+
+
+def _dangling_skill_links(engine) -> list:
+    with Session(engine) as s:
+        skill_ids = set(s.exec(select(Skill.id)).all())
+        evidence_ids = set(s.exec(select(EvidenceEntry.id)).all())
+        return [
+            link
+            for link in s.exec(select(SkillLink)).all()
+            if link.skill_id not in skill_ids or link.evidence_id not in evidence_ids
+        ]
+
+
+def test_reset_sample_removes_user_links_to_sample_skills(client, engine):
+    client.post("/api/backup/load-sample")
+    project = client.post("/api/profile/projects", json={"title": "Real project"}).json()["project"]
+    client.post("/api/resume-import/link-skill", json={"project_id": project["id"], "name": "Python"})
+
+    client.post("/api/backup/reset-sample")
+
+    assert _dangling_skill_links(engine) == []
+    assert client.get("/api/profile/projects").json()[0]["title"] == "Real project"
+
+
+def test_reset_sample_removes_user_skill_links_on_sample_evidence(client, engine):
+    client.post("/api/backup/load-sample")
+    sample_project = client.get("/api/profile/projects").json()[0]
+    client.post("/api/resume-import/link-skill", json={"project_id": sample_project["id"], "name": "MyRealSkill"})
+
+    client.post("/api/backup/reset-sample")
+
+    assert _dangling_skill_links(engine) == []
+    assert [s["name"] for s in client.get("/api/skills").json()] == ["MyRealSkill"]
 
 
 def test_reset_sample_does_not_touch_goal_user_already_wrote(client):

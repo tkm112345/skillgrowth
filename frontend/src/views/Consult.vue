@@ -1,10 +1,11 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { api } from '../api'
+import { confirmAction } from '../confirm'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -75,7 +76,7 @@ async function send() {
 }
 
 async function removeSession() {
-  await ElMessageBox.confirm(t('ai.consultConfirmDelete'), t('profile.confirm'))
+  if (!(await confirmAction(t('ai.consultConfirmDelete')))) return
   await api.deleteConsultSession(sessionId)
   router.push('/ai')
 }

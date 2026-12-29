@@ -1,9 +1,10 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { api, NetworkError } from '../api'
+import { confirmAction } from '../confirm'
 import { useBusy } from '../busy'
 import { enqueue, newId } from '../offlineQueue'
 
@@ -72,7 +73,7 @@ async function submit() {
 }
 
 async function remove(id) {
-  await ElMessageBox.confirm(t('bookmarks.confirmDelete'), t('profile.confirm'))
+  if (!(await confirmAction(t('bookmarks.confirmDelete')))) return
   try {
     await api.deleteBookmark(id)
     await reload()

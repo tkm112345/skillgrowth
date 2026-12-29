@@ -1,10 +1,11 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { api, NetworkError } from '../api'
+import { confirmAction } from '../confirm'
 import { tagStyle } from '../hue'
 import { warnIfExtractionFailed } from '../llmError'
 import { enqueue, newId } from '../offlineQueue'
@@ -124,7 +125,7 @@ async function saveTypeEdit(type) {
 }
 
 async function removeType(type) {
-  await ElMessageBox.confirm(t('learning.deleteTypeConfirm'), t('profile.confirm'))
+  if (!(await confirmAction(t('learning.deleteTypeConfirm')))) return
   await api.deleteActivityType(type.id)
   await loadActivityTypes()
 }
@@ -270,7 +271,7 @@ async function submit() {
 }
 
 async function removeLearning(learningActivityId) {
-  await ElMessageBox.confirm(t('timeline.confirmDeleteLearning'), t('profile.confirm'))
+  if (!(await confirmAction(t('timeline.confirmDeleteLearning')))) return
   try {
     await api.deleteLearning(learningActivityId)
     await reload()
@@ -288,7 +289,7 @@ function canDeleteEntry(entry) {
 }
 
 async function removeEntry(entry) {
-  await ElMessageBox.confirm(t('timeline.confirmDeleteEntry'), t('profile.confirm'))
+  if (!(await confirmAction(t('timeline.confirmDeleteEntry')))) return
   try {
     await api.deleteEvidence(entry.id)
     ElMessage.success(t('timeline.deleted'))

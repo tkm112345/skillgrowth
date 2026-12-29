@@ -1,11 +1,12 @@
 <script setup>
 import DOMPurify from 'dompurify'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { marked } from 'marked'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { api } from '../api'
+import { confirmAction } from '../confirm'
 
 const PAGE_SIZE = 20
 const SELF_PR_PAGE_SIZE = 10
@@ -188,7 +189,7 @@ async function handlePhotoChange(uploadFile) {
 }
 
 async function removePhoto() {
-  await ElMessageBox.confirm(t('rirekisho.confirmPhotoRemove'), t('profile.confirm'))
+  if (!(await confirmAction(t('rirekisho.confirmPhotoRemove')))) return
   try {
     personalInfo.value = await api.deletePersonalInfoPhoto()
   } catch (e) {
@@ -257,7 +258,7 @@ async function generateFromRirekishoTemplate(tpl) {
 }
 
 async function removeRirekishoTemplate(id) {
-  await ElMessageBox.confirm(t('export.confirmDeleteResumeTemplate'), t('profile.confirm'))
+  if (!(await confirmAction(t('export.confirmDeleteResumeTemplate')))) return
   try {
     await api.deleteRirekishoTemplate(id)
     rirekishoTemplates.value = rirekishoTemplates.value.filter((tpl) => tpl.id !== id)
@@ -344,7 +345,7 @@ function mdTagSyntax(tag) {
 }
 
 async function removeTemplate(id) {
-  await ElMessageBox.confirm(t('export.confirmDeleteResumeTemplate'), t('profile.confirm'))
+  if (!(await confirmAction(t('export.confirmDeleteResumeTemplate')))) return
   try {
     await api.deleteResumeTemplate(id)
     resumeTemplates.value = resumeTemplates.value.filter((tpl) => tpl.id !== id)
@@ -415,7 +416,7 @@ async function generateFromMdTemplate(tpl) {
 }
 
 async function removeMdTemplate(id) {
-  await ElMessageBox.confirm(t('export.confirmDeleteResumeTemplate'), t('profile.confirm'))
+  if (!(await confirmAction(t('export.confirmDeleteResumeTemplate')))) return
   try {
     await api.deleteResumeMdTemplate(id)
     resumeMdTemplates.value = resumeMdTemplates.value.filter((tpl) => tpl.id !== id)
@@ -525,7 +526,7 @@ async function submitSelfPR() {
 }
 
 async function removeSelfPR(id) {
-  await ElMessageBox.confirm(t('export.confirmDeleteSelfPr'), t('profile.confirm'))
+  if (!(await confirmAction(t('export.confirmDeleteSelfPr')))) return
   try {
     await api.deleteSelfPR(id)
     selfPRs.value = selfPRs.value.filter((e) => e.id !== id)

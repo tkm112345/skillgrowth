@@ -1,10 +1,11 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import { api } from '../api'
+import { confirmAction } from '../confirm'
 import { useBusy } from '../busy'
 import { warnIfExtractionFailed } from '../llmError'
 
@@ -89,7 +90,7 @@ async function submitEducation() {
   }
 }
 async function removeEducation(id) {
-  await ElMessageBox.confirm(t('profile.confirmDeleteEducation'), t('profile.confirm'))
+  if (!(await confirmAction(t('profile.confirmDeleteEducation')))) return
   try {
     await api.deleteEducation(id)
     await reload()
@@ -134,7 +135,7 @@ async function submitEmployment() {
   }
 }
 async function removeEmployment(id) {
-  await ElMessageBox.confirm(t('profile.confirmDeleteEmployment'), t('profile.confirm'))
+  if (!(await confirmAction(t('profile.confirmDeleteEmployment')))) return
   try {
     await api.deleteEmployment(id)
     await reload()
@@ -180,7 +181,7 @@ async function submitProject() {
   }
 }
 async function removeProject(id) {
-  await ElMessageBox.confirm(t('profile.confirmDeleteProject'), t('profile.confirm'))
+  if (!(await confirmAction(t('profile.confirmDeleteProject')))) return
   try {
     await api.deleteProject(id)
     await reload()
@@ -208,7 +209,7 @@ async function submitLink() {
   }
 }
 async function removeLink(id) {
-  await ElMessageBox.confirm(t('profile.confirmDeleteLink'), t('profile.confirm'))
+  if (!(await confirmAction(t('profile.confirmDeleteLink')))) return
   try {
     await api.deleteLink(id)
     await reload()

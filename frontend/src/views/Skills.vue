@@ -1,10 +1,11 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import { api } from '../api'
+import { confirmAction } from '../confirm'
 import { useBusy } from '../busy'
 import { tagStyle } from '../hue'
 
@@ -142,7 +143,7 @@ async function submit() {
 }
 
 async function remove(id) {
-  await ElMessageBox.confirm(t('skills.confirmDelete'), t('profile.confirm'))
+  if (!(await confirmAction(t('skills.confirmDelete')))) return
   try {
     await api.deleteSkill(id)
     await reload()

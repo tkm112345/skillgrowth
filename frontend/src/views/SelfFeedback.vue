@@ -1,9 +1,10 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { api } from '../api'
+import { confirmAction } from '../confirm'
 import { localDateString } from '../dates'
 
 const PAGE_SIZE = 50
@@ -94,7 +95,7 @@ async function saveEdit() {
 }
 
 async function remove(id) {
-  await ElMessageBox.confirm(t('selfFeedback.deleteConfirm'), t('profile.confirm'))
+  if (!(await confirmAction(t('selfFeedback.deleteConfirm')))) return
   await api.deleteSelfFeedback(id)
   await reload()
 }

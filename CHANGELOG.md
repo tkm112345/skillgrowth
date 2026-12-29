@@ -16,6 +16,11 @@ commit as the change, moved into a dated section when a release is cut).
   spreadsheet would read as a formula (starting with `=`, `+`, `-`, `@`)
   are prefixed with an apostrophe, which import strips again.
 
+### Fixed
+
+- Cancelling or closing a confirmation dialog no longer leaves an unhandled
+  promise rejection in the browser console.
+
 ## [0.8.1] - 2026-12-27
 
 ### Security

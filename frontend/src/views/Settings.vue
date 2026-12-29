@@ -1,9 +1,10 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { api } from '../api'
+import { confirmAction, confirmWithInput } from '../confirm'
 import { setLocale } from '../i18n'
 import { ACCENT_HUES, accentHue, setAccentHue, setThemeMode, themeMode } from '../theme'
 
@@ -112,7 +113,7 @@ function handleImportFileChange(uploadFile) {
 
 async function submitImport() {
   if (!importFile.value) return
-  await ElMessageBox.confirm(t('settings.confirmImport'), t('profile.confirm'))
+  if (!(await confirmAction(t('settings.confirmImport')))) return
   importing.value = true
   try {
     const text = await importFile.value.text()
@@ -128,7 +129,7 @@ async function submitImport() {
 }
 
 async function loadSample() {
-  await ElMessageBox.confirm(t('settings.confirmLoadSample'), t('profile.confirm'))
+  if (!(await confirmAction(t('settings.confirmLoadSample')))) return
   loadingSample.value = true
   try {
     const counts = await api.loadSampleData()
@@ -141,7 +142,7 @@ async function loadSample() {
 }
 
 async function resetSample() {
-  await ElMessageBox.confirm(t('settings.confirmResetSample'), t('profile.confirm'))
+  if (!(await confirmAction(t('settings.confirmResetSample')))) return
   resettingSample.value = true
   try {
     await api.resetSampleData()
@@ -154,22 +155,24 @@ async function resetSample() {
 }
 
 async function resetAllData() {
-  await ElMessageBox.confirm(t('settings.confirmResetAll'), t('profile.confirm'), {
+  const confirmed = await confirmAction(t('settings.confirmResetAll'), {
     type: 'warning',
     confirmButtonText: t('settings.resetAllProceed'),
     cancelButtonText: t('common.cancel'),
   })
+  if (!confirmed) return
   // A second, stronger step beyond the confirm above: this is a fully
   // irreversible wipe (including the LLM connection settings), so a single
   // confirm dialog (the same one resetSample above uses for a much smaller,
   // sample-only deletion) isn't enough friction here.
-  await ElMessageBox.prompt(t('settings.resetAllTypePrompt'), t('profile.confirm'), {
+  const typedReset = await confirmWithInput(t('settings.resetAllTypePrompt'), {
     type: 'warning',
     inputPattern: /^RESET$/,
     inputErrorMessage: t('settings.resetAllTypeMismatch'),
     confirmButtonText: t('settings.resetAllProceed'),
     cancelButtonText: t('common.cancel'),
   })
+  if (!typedReset) return
   resettingAll.value = true
   try {
     await api.resetAllData()

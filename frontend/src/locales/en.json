@@ -267,6 +267,7 @@
     "categoryPlaceholder": "e.g. Technical",
     "confirmDelete": "Delete this skill? (linked evidence is kept)",
     "importCsv": "Import CSV",
+    "exportCsv": "Export CSV",
     "csvImportHint": "Columns: name, category (category is optional). Existing skills are matched case-insensitively and not duplicated.",
     "csvImportSuccess": "Imported {count} skill(s)",
     "projectsUsed": "Projects used",

@@ -3,6 +3,7 @@ import io
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlmodel import Session, func, select
 
@@ -102,6 +103,19 @@ def set_skill_resume_inclusion(
     session.commit()
     session.refresh(skill)
     return skill
+
+
+@router.get("/export-csv", response_class=Response)
+def export_skills_csv(session: Session = Depends(get_session)) -> Response:
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(("name", "category"))
+    writer.writerows(session.exec(select(Skill.name, Skill.category).order_by(Skill.last_observed_at.desc())))
+    return Response(
+        content=output.getvalue().encode("utf-8-sig"),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="skills.csv"'},
+    )
 
 
 @router.post("/import-csv")

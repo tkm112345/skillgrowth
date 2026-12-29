@@ -267,6 +267,7 @@
     "categoryPlaceholder": "例: 技術",
     "confirmDelete": "このスキルを削除しますか？（紐づくアクティビティは残ります）",
     "importCsv": "CSVインポート",
+    "exportCsv": "CSVエクスポート",
     "csvImportHint": "列: name, category（categoryは省略可）。既存スキルとは大文字小文字を区別せず照合され、重複登録されません。",
     "csvImportSuccess": "{count}件のスキルを取り込みました",
     "projectsUsed": "使用したプロジェクト",

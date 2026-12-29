@@ -123,6 +123,37 @@ def test_import_csv_creates_skills_and_dedupes_existing(client):
     assert names == ["AWS", "Python"]
 
 
+def test_export_csv_empty_list_has_header(client):
+    response = client.get("/api/skills/export-csv")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+    assert response.headers["content-disposition"] == 'attachment; filename="skills.csv"'
+    assert response.content.decode("utf-8-sig").splitlines() == ["name,category"]
+
+
+def test_export_csv_round_trips_names_and_categories(client):
+    skills = [
+        {"name": 'Writing, "editing"', "category": "言語"},
+        {"name": "データ分析", "category": 'Data, "analysis"'},
+    ]
+    created = [client.post("/api/skills", json=skill).json() for skill in skills]
+    exported = client.get("/api/skills/export-csv")
+    assert exported.status_code == 200
+
+    # Import into an empty list so deduplication cannot mask a broken export.
+    for skill in created:
+        client.delete(f"/api/skills/{skill['id']}")
+    files = {"file": ("skills.csv", exported.content, "text/csv")}
+    imported = client.post("/api/skills/import-csv", files=files)
+
+    assert imported.status_code == 200
+    assert imported.json()["skipped_rows"] == 0
+    assert sorted((s["name"], s["category"]) for s in client.get("/api/skills").json()) == sorted(
+        (s["name"], s["category"]) for s in skills
+    )
+
+
 def test_new_skill_defaults_to_included_in_resume(client):
     resp = client.post("/api/skills", json={"name": "Python", "category": "技術"})
     assert resp.json()["include_in_resume"] is True

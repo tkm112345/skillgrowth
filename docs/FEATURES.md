@@ -178,6 +178,9 @@ a blog post, anything worth not losing track of.
 - **Import CSV** — bulk-add skills from a `name,category` CSV file
   (`category` column optional).
 - Both paths are deduplicated case-insensitively against existing skills.
+- **Export CSV** downloads the full list as `skills.csv`. It contains just the
+  `name,category` columns, ready to open in a spreadsheet or import into
+  another skillgrowth instance.
 - **Edit** a skill's name or category directly — useful for fixing an
   LLM extraction mistake (a typo, a category you'd rather it sat under)
   without deleting and re-adding it. Renaming to a name that collides

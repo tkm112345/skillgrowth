@@ -616,6 +616,11 @@ this pipeline entirely — both write `Skill` rows directly (through the same
 `upsert_skill` dedup helper in `app/services.py`), since there's no
 free text to extract from.
 
+`GET /api/skills/export-csv` reads just the name and category of each skill
+in the same order as the Skills page. It returns `skills.csv` as a UTF-8
+attachment with a byte order mark for spreadsheets. The importer already
+decodes `utf-8-sig`, so the same file works for re-import.
+
 ### Resume import (draft-only, never auto-committed)
 
 Full resume parsing was deliberately not built for a long time: a personal

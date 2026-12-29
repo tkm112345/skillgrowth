@@ -9,6 +9,11 @@ commit as the change, moved into a dated section when a release is cut).
 
 ## [Unreleased]
 
+### Added
+
+- Export skill names and categories from the Skills page as a CSV file
+  that can be imported into another skillgrowth instance.
+
 ## [0.8.1] - 2026-12-27
 
 ### Security

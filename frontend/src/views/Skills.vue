@@ -188,6 +188,7 @@ async function submitCsvImport() {
     </div>
     <div class="header-actions">
       <el-button @click="csvDialog = true">{{ t('skills.importCsv') }}</el-button>
+      <el-button tag="a" href="/api/skills/export-csv" download="skills.csv">{{ t('skills.exportCsv') }}</el-button>
       <el-button type="primary" @click="openAddDialog">{{ t('skills.add') }}</el-button>
     </div>
   </div>
@@ -300,6 +301,7 @@ async function submitCsvImport() {
 }
 .header-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
@@ -307,7 +309,12 @@ async function submitCsvImport() {
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.header-actions .el-button + .el-button {
+  margin-left: 0;
 }
 
 .dialog-hint {

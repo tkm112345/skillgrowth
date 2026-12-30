@@ -11,8 +11,8 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Added
 
-- Simplified Chinese (zh-CN) translation.
-  - Export skill names and categories from the Skills page as a CSV file
+- Simplified Chinese (zh-CN) UI translation, picked automatically for zh-CN/zh-SG/zh-Hans browsers.
+- Export skill names and categories from the Skills page as a CSV file
   that can be imported into another skillgrowth instance. Cells that a
   spreadsheet would read as a formula (starting with `=`, `+`, `-`, `@`)
   are prefixed with an apostrophe, which import strips again.

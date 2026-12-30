@@ -203,6 +203,7 @@ async function resetAllData() {
           >
             <el-option value="en" label="English" />
             <el-option value="ja" label="日本語" />
+            <el-option value="zh-CN" label="简体中文" />
           </el-select>
         </div>
 

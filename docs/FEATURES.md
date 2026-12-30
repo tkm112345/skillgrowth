@@ -539,7 +539,7 @@ Split into five tabs — Appearance, LLM Connection, Data Management,
 Extensions, and About — since the flat list of cards this used to be had grown long
 enough to be hard to scan.
 
-- **Appearance** — language (English/Japanese; until you pick one, it follows
+- **Appearance** — language (English/Japanese/Simplified Chinese; until you pick one, it follows
   the browser's language), theme (System/Light/Dark),
   and an accent color picked from the app's 8-hue palette. All three are
   instant, client-side only (`localStorage`), and independent of each

@@ -5,6 +5,7 @@ import * as echarts from 'echarts/core'
 import ElementPlus, { provideGlobalConfig } from 'element-plus'
 import elementEn from 'element-plus/es/locale/lang/en'
 import elementJa from 'element-plus/es/locale/lang/ja'
+import elementZhCn from 'element-plus/es/locale/lang/zh-cn'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import { computed, createApp } from 'vue'
@@ -25,7 +26,7 @@ app.use(ElementPlus)
 // Provided at the app level (not via <el-config-provider>) so programmatic
 // ElMessageBox dialogs, which render outside the component tree, follow the
 // UI language too.
-const elementLocales = { en: elementEn, ja: elementJa }
+const elementLocales = { en: elementEn, ja: elementJa, 'zh-CN': elementZhCn }
 provideGlobalConfig(
   computed(() => ({ locale: elementLocales[i18n.global.locale.value] ?? elementEn })),
   app,

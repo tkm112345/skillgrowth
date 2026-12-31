@@ -1340,23 +1340,24 @@ pyjwt==2.15.1 \
     --hash=sha256:42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193 \
     --hash=sha256:4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8
     # via mcp
-pymupdf==2.1 \
-    --hash=sha256:1bb2284bde6067f05f83961ea678480060870dc966ad520bcf97da0b0eccf40c \
-    --hash=sha256:5a1a1fee36d5598013614e06eef25aaa68819d828f5401170dbcaf6f2714d1dd \
-    --hash=sha256:9ac95f98016e83eafb8f1d786396f9c60e400d559590596e5b2df9eb6384948b \
-    --hash=sha256:a9efa2e9e5f469d3b5749199329739cfef1ff1d1846538ced4885c544eecbcd9 \
-    --hash=sha256:e1122bbc3a1212396f0d70d19f78e084991b59ebdfc9d846c28ca8b509de01ad
+pymupdf==2.3 \
+    --hash=sha256:2750f14124e11712b714b13a1c51ed6c501901749179587f460149c0ff3f6e22 \
+    --hash=sha256:502d97177cac9e5d65c69d0b299c1fe7cbfef56473ff5cf12d27fb10237d5f9f \
+    --hash=sha256:5044773c007da38aa8060570145ce93623fcf332fc63cf3dc3484b3d30570d67 \
+    --hash=sha256:607f9569ee023828625fe97fe3e2529a111a9e82841b33f3398acfa742cfca87 \
+    --hash=sha256:95bab182464023035ad5cefa78b467fa53c296161e928c278645f0badc12bfae \
+    --hash=sha256:d6c767516bfe00c9b36edbd6f699f8a49638a1504bfeb07b46e248de15513bec
     # via
     #   -r requirements.in
     #   pymupdf-layout
     #   pymupdf4llm
-pymupdf-layout==2.1 \
-    --hash=sha256:e7e00bc50ec9113d36bdbb0dd5cdafa5f4d61e22e598960fc187ee4f721f5095
+pymupdf-layout==2.3 \
+    --hash=sha256:224f4a876d68bbec91a560c1dd279ee6fa1364353225c67364cb34a6c2229f7d
     # via
     #   pymupdf
     #   pymupdf4llm
-pymupdf4llm==2.1 \
-    --hash=sha256:2fe8bb344444c6a8ef41fd745d2d10f6da59df6e104ef20f35d51dd26914b5fb
+pymupdf4llm==2.3 \
+    --hash=sha256:aa7d6925e5d0955a6eaaec41c4e8a50248c80fadc9a4ff6a80e16b781f4818e2
     # via
     #   pymupdf
     #   pymupdf-layout

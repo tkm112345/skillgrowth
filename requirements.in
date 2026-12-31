@@ -7,7 +7,7 @@ jinja2==3.1.6
 python-multipart==0.0.33
 openai==3.72.0
 docxtpl[subdoc]==0.20.2  # the "subdoc" extra (docxcompose) is needed by new_subdoc(), used to build table/bullet sections
-pymupdf==2.1  # pure wheel, no system/apt packages needed — used for PDF->image and PDF text extraction
+pymupdf==2.3  # pure wheel, no system/apt packages needed — used for PDF->image and PDF text extraction
 fastapi-mcp==0.4.0  # optional MCP server mounted at /mcp — see app/mcp_server.py, off by default
 mcp==1.30.0  # fastapi-mcp 0.4.0 (latest as of writing) still calls the mcp SDK's 1.x Server(name, description) positional signature, which mcp>=2.0 broke (description became keyword-only) — stay below 2.0 until fastapi-mcp catches up
 slack_sdk==3.53.0  # used only by the optional extensions/slack-socket extension (Socket Mode, builtin threaded client — no aiohttp needed)

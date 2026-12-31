@@ -19,6 +19,8 @@ commit as the change, moved into a dated section when a release is cut).
 
 - Cancelling or closing a confirmation dialog no longer leaves an
   unhandled promise rejection in the browser console. (#113)
+- Cancelling or closing the "type RESET" prompt of Reset all data no
+  longer does either. (#125)
 
 ### Security
 

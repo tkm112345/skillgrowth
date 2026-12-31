@@ -1,6 +1,6 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { confirmAction } from '../confirm.js'
+import { ElMessage } from 'element-plus'
+import { confirmAction, confirmByTyping } from '../confirm.js'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -164,13 +164,13 @@ async function resetAllData() {
   // irreversible wipe (including the LLM connection settings), so a single
   // confirm dialog (the same one resetSample above uses for a much smaller,
   // sample-only deletion) isn't enough friction here.
-  await ElMessageBox.prompt(t('settings.resetAllTypePrompt'), t('profile.confirm'), {
+  if (!(await confirmByTyping(t('settings.resetAllTypePrompt'), t('profile.confirm'), {
     type: 'warning',
     inputPattern: /^RESET$/,
     inputErrorMessage: t('settings.resetAllTypeMismatch'),
     confirmButtonText: t('settings.resetAllProceed'),
     cancelButtonText: t('common.cancel'),
-  })
+  }))) return
   resettingAll.value = true
   try {
     await api.resetAllData()
